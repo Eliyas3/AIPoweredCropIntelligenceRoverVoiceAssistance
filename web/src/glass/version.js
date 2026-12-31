@@ -7,6 +7,14 @@ export function wantsSimple({ media = matchMedia, link = navigator.connection } 
 // The browser guesses how fast the connection is. No guess: it is good enough.
 export const isSlow = (link = navigator.connection) => (link?.effectiveType ?? '4g') !== '4g'
 
+// How long this device needs for a small sum. A slow phone needs its strength for the photo.
+export function isQuick(clock = performance) {
+  const from = clock.now()
+  let sum = 0
+  for (let i = 0; i < 4e5; i++) sum += Math.sqrt(i % 97)
+  return sum > 0 && clock.now() - from < 5
+}
+
 // Watches the real time of each picture while something moves.
 // Says 'smaller' when the phone cannot keep up, and 'simple' when smaller pictures do not help either.
 export function watchSpeed({ limit = 34, frames = 12 } = {}) {

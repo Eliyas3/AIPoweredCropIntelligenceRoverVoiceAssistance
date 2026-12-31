@@ -4,6 +4,7 @@ import { lay, paintGround, paintLens } from './ground.js'
 import { ACTION, JOBS, LOOKS_INSIDE, MENU, PEEK, SCENES } from './jobs.js'
 import { Morning } from './Morning.jsx'
 import { isSlow, wantsSimple, watchSpeed } from './version.js'
+import { createWind } from './wind.js'
 
 // The first page does not move, so what moves the others comes after it. Without it the next page is simply there.
 let gsap
@@ -25,8 +26,13 @@ if (typeof window !== 'undefined') {
   addEventListener('keydown', () => { byKeys = true }, true)
   addEventListener('pointerdown', () => { byKeys = false }, true)
 }
-const urlOf = (scene) => (matchMedia(TALL).matches ? SCENES[scene].tall : SCENES[scene].wide)
-const loadScene = async (scene) => ({ picture: await load(urlOf(scene)), at: SCENES[scene].at })
+const shape = () => (matchMedia(TALL).matches ? 'tall' : 'wide')
+const urlOf = (scene) => SCENES[scene][shape()]
+async function loadScene(scene) {
+  const { at, air } = SCENES[scene], side = shape()
+  const [picture, map] = await Promise.all([load(urlOf(scene)), air[side] && load(air[side]).catch(() => null)]) // without its map only the light moves
+  return { picture, at, air: { map, wind: [air.horizon[side], air.shade, air.mist] } }
+}
 const isReady = ({ scene, photo }) => (scene === 'leaf' ? photo !== undefined || ready.has(PEEK) : ready.has(urlOf(scene)))
 const loadPeek = async () => ({ picture: await load(PEEK), at: [0.5, 0.5] })
 
@@ -83,6 +89,7 @@ export function Stage({ place, level = 0, children }) {
   function swap(next) {
     if (world.base?.leaf && world.base.picture !== next.picture) world.engine?.forget(world.base.picture)
     world.base = next
+    world.wind?.wake()
   }
   const bringScene = async (scene) => { if (scene !== 'leaf') return loadScene(scene); if (now.current.place.photo === undefined) world.peek ??= await loadPeek(); return leaf() }
 
@@ -94,7 +101,7 @@ export function Stage({ place, level = 0, children }) {
     return { visible: 1, ...box, r: cornerOf(main, box), ...rest, ...look, t0: tint[0], t1: tint[1], t2: tint[2], t3: tint[3], water: job === JOBS.water ? Math.max(now.current.level / 100, 0.0001) : 0 }
   }
 
-  function draw() {
+  function draw(part = 1) {
     const { g, engine, base, within } = world
     if (!engine || !base) return
     const glasses = [{ ...g, hw: g.hw * g.press, hh: g.hh * g.press, tint: [g.t0, g.t1, g.t2, g.t3] }]
@@ -103,7 +110,7 @@ export function Stage({ place, level = 0, children }) {
     const action = stage.current.querySelector('[data-glass=action]')
     if (action && g.action > 0.003) { const box = boxOf(action); glasses.push({ ...box, visible: g.action, r: cornerOf(action, box), bevel: 24, bend: 40, frost: 5, tint: ACTION }) }
     if (g.visible <= 0.003) glasses[0] = null
-    engine.draw({ width: canvas.current.clientWidth, height: canvas.current.clientHeight, dpr: Math.min(devicePixelRatio, g.dpr), a: base, b: within ?? base, inner: g.inner, look: [g.lx ?? 0, g.ly ?? 0], fog: g.fog, ripple: g.ripple, time: performance.now() / 1000 % 600, glasses })
+    engine.draw({ width: canvas.current.clientWidth, height: canvas.current.clientHeight, dpr: Math.min(devicePixelRatio, g.dpr), a: base, b: within ?? base, inner: g.inner, look: [g.lx ?? 0, g.ly ?? 0], fog: g.fog, ripple: g.ripple, time: performance.now() / 1000 % 600, air: world.wind?.time ?? 0, part, glasses })
   }
   const showLevel = (part) => stage.current?.style.setProperty('--level', `${(part * 100).toFixed(2)}%`)
 
@@ -152,6 +159,16 @@ export function Stage({ place, level = 0, children }) {
   const moving = () => Boolean(world.move) && world.move.progress() < 1
   const less = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
+  // How long the graphics chip needs for one more picture. To wait for it takes time too, so that part is taken away again.
+  function cost() {
+    const time = (count, part) => { const from = performance.now(); for (let i = 0; i < count; i++) draw(part); world.engine.finish(); return performance.now() - from }
+    // A thin strip first, so that a weak device is not kept busy only to find out that it is weak.
+    time(1, 1 / 32)
+    if (time(1, 1 / 32) > 12) { draw(); return Infinity }
+    const one = time(1)
+    return one > 40 ? one : (time(4) - one) / 3
+  }
+
   // A new water level while the page stays the same.
   function follow() {
     const { g, engine } = world, water = aim()?.water ?? 0
@@ -166,7 +183,7 @@ export function Stage({ place, level = 0, children }) {
     for (const one of [stage.current, stage.current.querySelector('[data-photo]')]) if (one) world.sizes?.observe(one)
   }
 
-  function giveUp() { world.engine?.end(); world.engine = null; still(); showLevel(now.current.level / 100); setVersion('simple') }
+  function giveUp() { world.wind?.end(); world.engine?.end(); world.engine = null; still(); showLevel(now.current.level / 100); setVersion('simple') }
 
   useEffect(() => {
     let gone = false
@@ -195,8 +212,10 @@ export function Stage({ place, level = 0, children }) {
     const stop = () => { sizes.disconnect(); removeEventListener('scroll', fit); presses.forEach((one) => removeEventListener(one, press)) }
     const resize = () => { if (world.engine) bring().catch(giveUp); else fit() }
     addEventListener('resize', resize)
+    const touches = ['pointermove', 'pointerdown', 'keydown', 'scroll'], touch = () => world.wind?.touch()
+    touches.forEach((one) => addEventListener(one, touch, { passive: true }))
     const lost = (event) => { event.preventDefault(); giveUp() }
-    const end = () => { gone = true; stop(); removeEventListener('resize', resize); world.move?.kill(); world.engine?.end(); world.engine = null }
+    const end = () => { gone = true; stop(); removeEventListener('resize', resize); touches.forEach((one) => removeEventListener(one, touch)); world.wind?.end(); world.move?.kill(); world.engine?.end(); world.engine = null }
     function begin() {
       if (gone) return
       world.engine = wantsSimple() ? null : createEngine(canvas.current)
@@ -208,6 +227,12 @@ export function Stage({ place, level = 0, children }) {
         setVersion('full')
         // Everything for the next pages, when there is nothing else to do. A slow connection keeps it for what the person wants now.
         const later = window.requestIdleCallback ?? ((run) => setTimeout(run, 1500))
+        // Not before the first picture is really there: to measure the device would have to wait for it.
+        setTimeout(() => later(() => {
+          if (gone || !world.engine) return
+          world.wind = createWind({ blows: () => world.engine && scrollY < innerHeight && world.base?.air, busy: moving, draw, cost, less, watch: watchSpeed({ limit: 50, frames: 8 }) })
+          world.wind.wake()
+        }), 1500)
         if (!isSlow()) later(() => [loadPeek().then((peek) => { world.peek ??= peek }), ...Object.keys(SCENES).map(loadScene), less() || loadMotion()].forEach((one) => one.catch?.(() => {})))
       }, giveUp)
     }

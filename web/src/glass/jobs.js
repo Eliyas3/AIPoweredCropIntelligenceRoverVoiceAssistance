@@ -1,17 +1,24 @@
 import fieldTall from '../scenes/field-tall.webp'
+import fieldTallAir from '../scenes/field-tall-air.webp'
 import fieldWide from '../scenes/field-wide.webp'
+import fieldWideAir from '../scenes/field-wide-air.webp'
 import peek from '../scenes/peek.webp'
 import soilTall from '../scenes/soil-tall.webp'
 import soilWide from '../scenes/soil-wide.webp'
 import startTall from '../scenes/start-tall.webp'
+import startTallAir from '../scenes/start-tall-air.webp'
 import startWide from '../scenes/start-wide.webp'
+import startWideAir from '../scenes/start-wide-air.webp'
 
 // The landscapes are computer-made. They are never shown as a photo of the person's own field.
 // The scene 'leaf' is not in here: ground.js paints it from the person's own photo.
+// air: what the wind does there. The small pictures say how far each place may move: red for plants, green for water, blue for clouds.
+// Soil has none, because soil does not move. There the wind only carries the mist and the shadows of the clouds.
+// horizon: 0 to 1 from the top. shade: how much a gust or a cloud changes the light. mist: how thick it is.
 export const SCENES = {
-  start: { wide: startWide, tall: startTall, at: [0.5, 0] },
-  field: { wide: fieldWide, tall: fieldTall, at: [0.5, 0.5] },
-  soil: { wide: soilWide, tall: soilTall, at: [0.5, 0.5] },
+  start: { wide: startWide, tall: startTall, at: [0.5, 0], air: { wide: startWideAir, tall: startTallAir, horizon: { wide: 0.54, tall: 0.506 }, shade: 0.2, mist: 0 } },
+  field: { wide: fieldWide, tall: fieldTall, at: [0.5, 0.5], air: { wide: fieldWideAir, tall: fieldTallAir, horizon: { wide: 0.302, tall: 0.287 }, shade: 0.12, mist: 0 } },
+  soil: { wide: soilWide, tall: soilTall, at: [0.5, 0.5], air: { horizon: { wide: 0.384, tall: 0.318 }, shade: 0.42, mist: 0.6 } },
 }
 // The leaf that the camera page shows before the camera is on.
 export const PEEK = peek

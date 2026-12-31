@@ -61,9 +61,11 @@ While developing, `http://localhost:3000/#/parts` shows every part in every stat
 
 ## The glass
 
-One picture, or the photo of the leaf, and up to three pieces of glass are drawn with WebGL, and only while something moves. Without WebGL, with "save data", with less transparency or more contrast, or on a phone that turns out to be too slow, the page shows plain tinted shapes with the same words in the same places.
+One picture, or the photo of the leaf, and up to three pieces of glass are drawn with WebGL, and only while something moves or the wind blows. Without WebGL, with "save data", with less transparency or more contrast, or on a phone that turns out to be too slow, the page shows plain tinted shapes with the same words in the same places.
 
 `src/glass/Stage.jsx` moves the glass with GSAP. GSAP is loaded after the first page, so the first words do not wait for it. Every movement can be interrupted, and people who want less motion get none.
+
+`src/glass/wind.js` is the wind: plants sway, water ripples, clouds drift, and over the bare soil only mist and shadows pass. It is drawn by the same shader as the glass, about 30 times a second. `src/scenes/*-air.webp` say how far each place may move (red: plants, green: water, blue: clouds). Each landscape is measured first, and when one picture costs the graphics chip more than 9 ms, it stays still. It also stays still for people who want less motion, on a slow processor and with the simple glass, stops when the device cannot keep up, and rests when nobody touched anything for 90 seconds or the landscape is scrolled away.
 
 `src/glass/Morning.jsx` lays a slow morning light over the sky of the start page, with ShaderGradient. It is large (270 KB compressed), so it is loaded only when the page is idle, and never with "save data", a slow connection, a slow phone, less motion or the simple glass. The picture below it is complete without it.
 
