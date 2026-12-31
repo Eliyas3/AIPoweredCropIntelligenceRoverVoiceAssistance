@@ -52,6 +52,7 @@ describe('every state has words and a way on', () => {
 
 describe('a closer look', () => {
   it('next to a treatment stands the warning', () => expect(read(<CloserView photo={photo} answer={ill} />)).toContain(words.closer.careful))
+  it('has no heading for other names when there are none', () => expect(read(<CloserView photo={photo} answer={{ ...ill, others: ill.others.slice(0, 1) }} />)).not.toContain(words.closer.others))
   it('not sure: no damage, spots or advice', () => {
     const text = read(<CloserView photo={photo} answer={unsure} />)
     expect(text).not.toMatch(/Damage|Spots|advises/); expect(text).toContain('Early Blight 38%')

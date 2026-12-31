@@ -32,6 +32,7 @@ export function CloserView({ photo, answer, more }) {
 
   const choose = (next) => { setView(next); if (next === 'look') askMore() }
   const advice = Object.entries(say.parts).map(([key, name]) => [key, name, answer.advice?.[key]]).filter(([, , text]) => text)
+  const others = answer.others.slice(answer.kind === 'unsure' ? 0 : 1)
   return (
     <div className="leaf closer long-page">
       <div>
@@ -52,10 +53,10 @@ export function CloserView({ photo, answer, more }) {
             {answer.advice.treatment && answer.kind === 'ill' && <p className="careful">{say.careful}</p>}
           </section>
         )}
-        {answer.others.length > 0 && (
+        {others.length > 0 && (
           <section className="others">
             <h2>{answer.kind === 'unsure' ? say.guesses : say.others}</h2>
-            <ul>{answer.others.slice(answer.kind === 'unsure' ? 0 : 1).map((one) => <li key={one.name}>{one.name}<b>{one.sure < 1 ? '< 1' : one.sure}%</b></li>)}</ul>
+            <ul>{others.map((one) => <li key={one.name}>{one.name}<b>{one.sure < 1 ? '< 1' : one.sure}%</b></li>)}</ul>
           </section>
         )}
         <div className="actions">
