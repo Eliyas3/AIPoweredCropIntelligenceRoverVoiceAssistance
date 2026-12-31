@@ -1,0 +1,9 @@
+/* The parts page. Not in the build. */
+.parts { gap: var(--s8); padding: var(--s6) var(--edge); }
+.part { display: grid; gap: var(--s4); min-width: 0; }
+.part[data-dark] { background: var(--water); padding: var(--s5); margin-inline: calc(var(--edge) * -1); border-radius: var(--r-field); color: var(--milk); }
+.part h2 { font-size: var(--t-body); font-weight: var(--w-title); }
+.row { display: flex; flex-wrap: wrap; align-items: start; gap: var(--s5); }
+.part-stage { min-height: 0; background: var(--mist-deep); padding: var(--s5) var(--edge); border-radius: var(--r-field); }
+.part-stage header { position: relative; padding: 0; }
+.part-stage .start { min-height: 44rem; }

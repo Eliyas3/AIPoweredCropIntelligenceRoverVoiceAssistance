@@ -1,0 +1,62 @@
+/* The page: one scene, one glass, few words. */
+* { box-sizing: border-box; margin: 0; }
+html { overflow-x: clip; background: var(--mist); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: clip; font: var(--w-text) var(--t-body)/var(--lh-text) var(--font); color: var(--night); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+h1, .title { font-size: var(--t-title); font-weight: var(--w-title); letter-spacing: var(--tight); line-height: var(--lh-title); text-wrap: balance; overflow-wrap: break-word; }
+.lead { font-size: var(--t-lead); text-wrap: balance; }
+/* No ring. The control itself changes, and Windows high contrast makes this line visible. */
+:focus-visible { outline: 2px solid transparent; }
+[data-lead]:focus { outline: none; }
+
+.stage { min-height: 100svh; display: grid; grid-template: auto 1fr / minmax(0, 1fr); color: var(--night); }
+.stage[data-ink=milk] { color: var(--milk); }
+.stage[data-moving] main { pointer-events: none; }
+.scene, canvas { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; }
+.scene { object-fit: cover; }
+canvas { transition: opacity var(--press); }
+.stage[data-version=simple] canvas { opacity: 0; }
+.stage[data-version=full] .simple { visibility: hidden; }
+
+header { grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr); align-items: center; padding: var(--s5) var(--edge) 0; position: sticky; top: 0; z-index: 1; pointer-events: none; }
+header > * { pointer-events: auto; }
+.name { justify-self: start; display: grid; align-items: center; min-height: var(--touch); padding-inline: var(--s3); margin-inline: calc(var(--s3) * -1); font-weight: var(--w-title); border-radius: var(--r-field); }
+nav { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; min-height: var(--bar); padding-inline: var(--s3); border-radius: calc(var(--bar) / 2); color: var(--night); }
+.stage[data-ink=milk] nav { color: var(--milk); }
+nav a { position: relative; display: grid; place-items: center; min-width: var(--touch); min-height: var(--touch); white-space: nowrap; }
+nav b { font-weight: inherit; padding: var(--s2) var(--s4); border-radius: var(--r-pill); }
+/* Bolder without getting wider, so nothing moves to the side */
+nav a[aria-current] b { -webkit-text-stroke: .032em; }
+.short { display: none; }
+/* With very large text the menu takes several lines. Then it does not stay in front of the page. */
+.stage[data-wraps] header { position: static; }
+/* When words slide under the menu, it is a solid shape. */
+.stage[data-scrolls] nav { background: var(--milk); color: var(--night); }
+
+main { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--s7) var(--edge) var(--s6); min-width: 0; }
+
+.start { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr); justify-items: center; text-align: center; }
+.start h1 { font-size: var(--t-huge); }
+.start .lead { margin-top: var(--s5); }
+.start .button { align-self: end; margin-bottom: 21svh; }
+
+@media (max-width: 43.75em) {
+  .stage { grid-template-rows: 1fr auto; }
+  main { grid-row: 1; padding: var(--s7) var(--edge) var(--s4); }
+  header { grid-row: 2; grid-template-columns: minmax(0, 1fr); top: auto; bottom: 0; padding: 0 var(--edge) max(var(--s4), env(safe-area-inset-bottom)); }
+  .name { display: none; }
+  nav { justify-content: space-between; padding-inline: var(--s2); }
+  nav b { padding-inline: var(--s3); }
+  .long { display: none; }
+  .short { display: inline; }
+  .start { justify-items: stretch; text-align: start; }
+  .start h1 { max-width: 4.6em; }
+  .start .lead { max-width: 18em; }
+  .start .button { margin-bottom: 0; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  nav a:hover b { -webkit-text-stroke: .032em; }
+}
+nav a:focus-visible b, .name:focus-visible { background: var(--night); color: var(--milk); }

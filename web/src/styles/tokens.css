@@ -1,0 +1,75 @@
+/* Every value of the look. Nothing loose in any other file. */
+@font-face { font-family: Host; src: url(../fonts/host-grotesk-latin-wght-normal.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
+/* Hindi and Punjabi: loaded only when a page shows such letters */
+@font-face { font-family: Anek; src: url(../fonts/anek-devanagari-devanagari-wght-normal.woff2) format("woff2"); font-weight: 100 800; font-display: swap; unicode-range: U+900-97F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+@font-face { font-family: Anek; src: url(../fonts/anek-gurmukhi-gurmukhi-wght-normal.woff2) format("woff2"); font-weight: 100 800; font-display: swap; unicode-range: U+A00-A7F, U+262C; }
+
+:root {
+  /* colour */
+  --night: #1d2340;
+  --milk: #ffffff;
+  --leaf: #0d3a2c;
+  --water: #0b3f4c;
+  --mist: #eef2f6;
+  --mist-deep: #d9e1ea;
+  --fault: #8c1d18;
+  --quiet: #4d5573; /* for what cannot be used now */
+
+  /* type */
+  --font: Host, Anek, system-ui, sans-serif;
+  --t-huge: clamp(4rem, min(11vw, 21svh), 9.875rem);
+  --t-title: clamp(2.5rem, 4.7vw, 4.125rem);
+  --t-number: clamp(2.875rem, 4.3vw, 3.875rem);
+  --t-deep: clamp(4rem, 5.8vw, 5.25rem);
+  --t-unit: clamp(1.25rem, 2vw, 1.75rem);
+  --t-lead: clamp(1.25rem, 1.8vw, 1.625rem);
+  --t-button: clamp(1.25rem, 1.4vw, 1.375rem);
+  --t-body: 1.125rem;
+  --t-small: 1.0625rem;
+  --w-text: 500;
+  --w-title: 620;
+  --w-strong: 680;
+  --tight: -.035em;
+  --lh-title: .96;
+  --lh-text: 1.4;
+
+  /* space */
+  --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4rem;
+  --edge: clamp(1rem, 3.4vw, 3rem);
+  --touch: 3rem;
+  --action: 4.25rem;
+
+  --pane-wide: 65rem;
+  --pane-high: min(35rem, 100svh - 12rem);
+  --pane-in: clamp(1.5rem, 4vw, 3.5rem);
+  --bar: 3.75rem;
+  --window-wide: 30rem;
+  --window-high: 9.25rem;
+  --line: 30rem;
+  --line-title: 44rem;
+  --entry: 20rem;
+  --column: 5.25rem;
+
+  /* the simple glass: as strong as it must be for the words, because it cannot blur */
+  --air-tint: rgb(255 255 255 / .84);
+  --water-tint: rgb(8 48 59 / .9);
+  --menu-tint: rgb(255 255 255 / .82);
+  --window-tint: rgb(5 36 13 / .64);
+  --cast: 0 .5rem 1.75rem rgb(20 32 40 / .2);
+
+  /* corners */
+  --r-pane: clamp(2.75rem, 4vw, 3.5rem);
+  --r-field: 1rem;
+  --r-pill: 100vmax;
+
+  /* motion */
+  --press: 160ms;
+  --out: cubic-bezier(.23, 1, .32, 1);
+}
+
+/* Letters with signs above and below need air, and never lie closer together */
+:lang(hi), :lang(pa) { --tight: 0em; --lh-title: 1.18; --lh-text: 1.55; }
+
+@media (max-width: 43.75em) {
+  :root { --t-huge: 20.5vw; --t-number: clamp(2.125rem, 11.5vw, 3.875rem); --t-unit: clamp(1.0625rem, 5vw, 1.75rem); --pane-high: min(36.75rem, 100svh - 8rem); --window-high: 8.25rem; --bar: 4rem; }
+}
