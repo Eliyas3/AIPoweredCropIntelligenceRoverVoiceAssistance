@@ -24,6 +24,7 @@ Commit what `npm run build` writes. The live server only runs `git pull`.
 | `src/parts` | Button, menu, pane, number field, choice, notice |
 | `src/pages` | One file for each page |
 | `src/api` | Requests with a time limit, what the answers mean, and the weather alerts in plain words |
+| `src/scenes` | The landscapes, the leaf behind the camera page, and the photo of the rover |
 | `src/leaf` | The camera, the rover's two cameras, the photo, the check, and what may be said about a leaf |
 | `src/glass` | The landscape and the glass in front of it |
 | `src/test` | `look.test.js` keeps out what the design does not allow |
@@ -47,9 +48,26 @@ While developing, `http://localhost:3000/#/parts` shows every part in every stat
 - `#/leaf/rover` asks for the two cameras only while it is open. The photo goes to the check byte for byte as the camera sent it, because the server compares it.
 - There are no buttons that drive the rover, because no program on the rover listens to them.
 
+## Crops
+
+- `#/crops` asks for nothing of its own. The three crops come with the reading in `GET /latest`.
+- `#/crops/try` sends `POST /predict` only when a person presses the button, because the server writes these numbers over the last measured ones. The whole page is milky, the fields start empty, and the answer begins with "If", so nobody takes tried numbers for the field.
+- The server insists on the water in the soil, although it does not change the crops. When nobody measured it, 50 goes along, and the page says so.
+
+## How it works
+
+- `src/api/useSystem.js` asks every 15 seconds what is working, only while `#/how` is open.
+- The limits in "When to water" are those of `backend/app/services/environmental_risk_service.py`. The test results come from the reports in the repository. When one of them changes, `src/words.js` must change too.
+
 ## The glass
 
 One picture, or the photo of the leaf, and up to three pieces of glass are drawn with WebGL, and only while something moves. Without WebGL, with "save data", with less transparency or more contrast, or on a phone that turns out to be too slow, the page shows plain tinted shapes with the same words in the same places.
+
+`src/glass/Stage.jsx` moves the glass with GSAP. GSAP is loaded after the first page, so the first words do not wait for it. Every movement can be interrupted, and people who want less motion get none.
+
+`src/glass/Morning.jsx` lays a slow morning light over the sky of the start page, with ShaderGradient. It is large (270 KB compressed), so it is loaded only when the page is idle, and never with "save data", a slow connection, a slow phone, less motion or the simple glass. The picture below it is complete without it.
+
+`index.html` asks for the newest reading while the program still loads, but only on the pages that begin with it.
 
 ## Good to know
 
