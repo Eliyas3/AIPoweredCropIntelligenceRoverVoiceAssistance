@@ -13,7 +13,7 @@ export const words = {
     title: { asking: 'May we use your camera?', live: 'Fill the picture with one leaf', still: 'Can you see the leaf clearly?' },
     say: {
       asking: 'Your browser asks you now. Press “Allow”.',
-      live: 'Hold still, in daylight, about 15 cm from the leaf.',
+      live: 'Hold still, in daylight, about 15\u00a0cm from the leaf.',
       still: 'Nothing is sent before you press “Check this leaf”.',
     },
     // The server sends a copy with at most 480 pixels to Groq when its owner has set that up. The page cannot see whether this is so.
@@ -50,7 +50,7 @@ export const words = {
     which: 'Camera', kinds: { rpi: 'Main camera', esp32: 'Small camera' },
     take: 'Check this leaf', taking: 'Taking a photo', phone: 'Use my phone',
     refused: 'Take it again, or use the camera of your phone.',
-    wait: 'Do not treat it yet. Take a new photo with your phone, about 15 cm from the leaf.',
+    wait: 'Do not treat it yet. Take a new photo with your phone, about 15\u00a0cm from the leaf.',
   },
   samples: { leaf: (crop, n = 1) => (n > 1 ? `Another ${crop.toLowerCase()} leaf` : `${crop} leaf`), title: 'Choose a leaf', say: 'These leaves are samples. They are not from your field.', none: { title: 'The sample leaves are not there', say: 'The server did not send them. You can still take a photo.', go: 'Take a photo' } },
 
@@ -60,7 +60,7 @@ export const words = {
   refused: {
     screenshot: { title: 'This looks like a picture of a screen', say: 'Take a photo of the real leaf.', on: true },
     notPlant: { title: 'We cannot find a leaf in this photo', say: 'Go closer, so that one leaf fills the picture.', on: true },
-    blurry: { title: 'This photo is not clear enough', say: 'Hold the phone still, about 15 cm from the leaf.', on: true },
+    blurry: { title: 'This photo is not clear enough', say: 'Hold the phone still, about 15\u00a0cm from the leaf.', on: true },
     dark: { title: 'This photo is too dark', say: 'Take it in daylight, but not in bright sun.', on: true },
     glare: { title: 'This photo is too bright', say: 'Stand so that your shadow falls on the leaf.', on: true },
     unsure: { title: 'We cannot tell if this is a leaf', say: 'Go closer, so that one leaf fills the picture.', on: true },
@@ -101,7 +101,7 @@ export const words = {
     forced: 'This photo did not pass our check, so this answer may be wrong.',
     sample: 'This is a sample leaf, not one of yours.',
     todo: 'What to do now',
-    wait: 'Do not treat it yet. Hold the phone still, about 15 cm from the leaf, and take a new photo.',
+    wait: 'Do not treat it yet. Hold the phone still, about 15\u00a0cm from the leaf, and take a new photo.',
     next: 'Check another leaf',
     retake: 'Take a new photo',
     closer: 'Look closer',
