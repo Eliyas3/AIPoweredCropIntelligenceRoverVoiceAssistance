@@ -7,7 +7,9 @@ import { Notice } from '../parts/Notice.jsx'
 import { AnswerView } from './Answer.jsx'
 import { CloserView } from './Closer.jsx'
 import { FieldView } from './Field.jsx'
+import { FieldCloser } from './FieldCloser.jsx'
 import { TakePhotoView } from './Leaf.jsx'
+import { RoverView } from './Rover.jsx'
 import { Start } from './Start.jsx'
 import { StepsView } from './Steps.jsx'
 
@@ -45,6 +47,16 @@ const LEAVES = [
   ['a closer look with little', <CloserView photo={photo} answer={leaf({ kind: 'healthy', others: [{ name: 'Healthy', sure: 97 }], advice: {} })} />],
   ['steps', <StepsView answer={leaf({ steps: [step] })} />],
 ]
+// The past and the weather with the hardest numbers
+const row = (minutes, more) => ({ at: NOW - 8000 - minutes * 60000, soil: 50, temperature: 24, humidity: 60, rain: false, water: null, place: null, ...more })
+const alert = (more) => ({ name: 'Late Blight', latin: 'Phytophthora infestans', sign: 'Brown to black patches on the leaves.', helps: 'Take off ill parts at once.', treatment: 'Mancozeb 75% WP: 2.5 g/L water, or Cymoxanil + Mancozeb (Curzate M8) 2.5 g/L. Spray every 7 days.', why: 'damp in the air above 85%', ...more })
+const DEEPER = [
+  ['jumps between empty and full', { reading: sample(), advice: { say: 'flood', why: ['flood', 78], heat: 'danger', feels: 61, soil: 'enough' }, alerts: [alert(), alert({ name: 'Haunglongbing (Citrus Greening) with a very long name', latin: null, treatment: null, why: null })], past: { list: [100, 0, 100, 3, 78].map((percent, i) => row(4 - i, { water: { percent, mm: null } })) } }],
+  ['frost, an unknown reason', { reading: sample({ temperature: -12, water: null }), advice: { say: 'unknown', why: ['sent', 'A new sentence that nobody has put into plain words yet.'] }, alerts: [], past: { list: [-12, -7, 3].map((temperature, i) => row(2 - i, { temperature })) } }],
+  ['two readings', { reading: sample({ soil: null, humidity: null, rain: null, water: null }), advice: null, alerts: [], past: { list: [row(1), row(0)] } }],
+  ['three days old', { reading: sample({ at: NOW - 3 * 86400000 }), advice: null, alerts: [alert()], past: null }],
+]
+const ROVER = [['both cameras, an old picture', { state: 'online', kind: 'rpi', cameras: { rpi: { state: 'online' }, esp32: { state: 'online' } }, picture: {}, old: 4000 }], ['fault', { state: 'camera_error' }], ['taking a photo', { state: 'online', picture: {}, old: 0, taking: 'busy' }]]
 const LONG = 'Check the leaf that stands furthest from the road'
 
 const Part = ({ name, dark, children }) => <section className="part" data-dark={dark}><h2>{name}</h2>{children}</section>
@@ -91,6 +103,8 @@ export default function Parts() {
       </div></Part>
       <Part name="Menu and window, simple glass"><Scene><Menu page="start" /><Start /></Scene></Part>
       {LEAVES.map(([name, page]) => <Part key={name} name={`Leaf: ${name}`}><div className="stage part-stage part-leaf" data-version="simple" data-ink="milk">{page}</div></Part>)}
+      {ROVER.map(([name, more]) => <Part key={name} name={`Rover: ${name}`}><div className="stage part-stage part-leaf" data-version="simple" data-ink="milk"><RoverView {...more} /></div></Part>)}
+      {DEEPER.map(([name, more]) => <Part key={name} name={`Field, deeper: ${name}`}><Scene><FieldCloser now={NOW} {...more} /></Scene></Part>)}
       {FIELDS.map(([name, reading, advice]) => (
         <Part key={name} name={`Pane: ${name}`}><Scene level={reading.water?.percent}><FieldView state="ok" reading={reading} advice={advice} now={NOW} /></Scene></Part>
       ))}

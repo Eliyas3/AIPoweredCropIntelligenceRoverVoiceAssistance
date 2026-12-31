@@ -46,11 +46,12 @@ export function App() {
 
   useEffect(() => {
     const title = words.menu[page]
+    document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue(place.scene === 'leaf' ? '--leaf' : '--sky')
     document.title = title ? `${title}, ${words.name}` : words.name
     if (before.current === place.id) return
     before.current = place.id
     document.querySelector('[data-lead]')?.focus({ preventScroll: true }) // so that screen readers read the new page
-  }, [page, place.id])
+  }, [page, place.id, place.scene])
 
   // Who goes away does not wait for the answer any more.
   useEffect(() => { if (step !== 'answer' && check.stage !== 'answer' && check.stage !== 'none') stop() }, [step])

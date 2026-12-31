@@ -23,8 +23,8 @@ Commit what `npm run build` writes. The live server only runs `git pull`.
 | `src/styles/tokens.css` | Every colour, size and time |
 | `src/parts` | Button, menu, pane, number field, choice, notice |
 | `src/pages` | One file for each page |
-| `src/api` | Requests with a time limit, and what the answers mean |
-| `src/leaf` | The camera, the photo, the check, and what may be said about a leaf |
+| `src/api` | Requests with a time limit, what the answers mean, and the weather alerts in plain words |
+| `src/leaf` | The camera, the rover's two cameras, the photo, the check, and what may be said about a leaf |
 | `src/glass` | The landscape and the glass in front of it |
 | `src/test` | `look.test.js` keeps out what the design does not allow |
 
@@ -38,6 +38,14 @@ While developing, `http://localhost:3000/#/parts` shows every part in every stat
 - When the owner of the server has set a Groq key, the server sends a small copy of each photo to Groq. The page says so before a photo is taken.
 - The page may only open the camera over https or on `localhost`. Everywhere else the phone's own camera opens.
 - `src/leaf/advice.js` puts known sentences of the server into plain words, and leaves out advice that belongs to another illness.
+
+## The field and the rover
+
+- A reading is live for 35 seconds. After that the page says how old it is, and gives no advice any more.
+- `#/field/closer` shows the past as the surface of the water in the glass. It takes the newest readings without a break of more than 5 minutes, and never the values that somebody only tried.
+- `src/api/weather.js` puts the twelve weather rules of the server into plain words. The names and amounts of medicines stay the server's own words, with the warning next to them. A test reads the rules of the server, so a new rule there makes it fail.
+- `#/leaf/rover` asks for the two cameras only while it is open. The photo goes to the check byte for byte as the camera sent it, because the server compares it.
+- There are no buttons that drive the rover, because no program on the rover listens to them.
 
 ## The glass
 
