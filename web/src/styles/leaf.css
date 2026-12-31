@@ -53,7 +53,7 @@
 .advice dt { font-weight: var(--w-strong); }
 .advice dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
 .advice dd { overflow-wrap: anywhere; }
-.others ul { list-style: none; padding: 0; display: grid; gap: var(--s2); }
+.others ul { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); overflow-wrap: anywhere; }
 .others li { display: flex; justify-content: space-between; gap: var(--s4); max-width: var(--entry); }
 .others b, .facts td { font-weight: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .careful { margin-top: var(--s4); font-weight: var(--w-strong); }
