@@ -80,7 +80,7 @@ dd.missing { font-size: var(--t-body); letter-spacing: 0; line-height: 1.2; whit
   .tone { padding-block: var(--s5); }
   .top { align-items: start; flex-wrap: wrap; }
   .age { max-width: 8em; }
-  .deep { flex: none; flex-direction: column-reverse; align-items: start; text-align: start; gap: var(--s1); }
+  .deep { min-width: 0; flex-direction: column-reverse; align-items: start; text-align: start; gap: var(--s1); }
   .pane .title { margin-top: var(--s6); }
   .pane dl { justify-content: space-between; align-items: start; gap: var(--s3); padding-bottom: var(--s4); }
   .pane dt, .pane .missing { max-width: var(--column); }
