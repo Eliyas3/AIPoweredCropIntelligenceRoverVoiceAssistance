@@ -37,7 +37,7 @@ export const words = {
     title: {
       asking: 'Looking for the rover’s camera', server: 'We cannot reach the server', offline: 'The rover’s camera is not connected', connecting: 'The rover’s camera is connecting',
       reconnecting: 'The rover’s camera lost its connection', camera_error: 'The rover’s camera has a fault', waiting: 'The camera is there, but sends no picture yet', online: 'This is what the rover sees',
-      old: (seconds) => `This picture is ${many(seconds, 'second', 'seconds')} old`,
+      old: (seconds) => `This picture is ${words.span(seconds)} old`,
       failed: 'The rover could not take the photo',
     },
     say: {
@@ -48,7 +48,7 @@ export const words = {
     },
     where: 'The photo goes to our server. It may also send a small copy to Groq, an outside AI service, to see if it shows a leaf.',
     which: 'Camera', kinds: { rpi: 'Main camera', esp32: 'Small camera' },
-    take: 'Check this leaf', taking: 'The rover takes a photo', phone: 'Use my phone',
+    take: 'Check this leaf', taking: 'Taking a photo', phone: 'Use my phone',
     refused: 'Take it again, or use the camera of your phone.',
     wait: 'Do not treat it yet. Take a new photo with your phone, about 15 cm from the leaf.',
   },
@@ -209,6 +209,7 @@ export const words = {
       other: (name, now, then, ago) => `${name}: ${now} now. It was ${then} ${ago} ago.`,
       sameOld: (name, now, ago) => `${name}: ${now} was the last value. In the ${ago} before that it hardly changed.`,
       otherOld: (name, now, then, ago) => `${name}: ${now} was the last value. It was ${then} ${ago} earlier.`,
+      asking: 'Waiting for the older numbers from the server.',
       few: 'The rover has not measured often enough yet to show how this changes.',
       none: 'This was not measured.',
       now: 'Now',

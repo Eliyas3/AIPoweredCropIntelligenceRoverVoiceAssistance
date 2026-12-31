@@ -1,6 +1,6 @@
 /* The page: one scene, one glass, few words. */
 * { box-sizing: border-box; margin: 0; }
-html { overflow-x: clip; background: var(--mist); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { scroll-padding-block: calc(var(--bar) + var(--s6)); overflow-x: clip; background: var(--mist); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { overflow-x: clip; font: var(--w-text) var(--t-body)/var(--lh-text) var(--font); color: var(--night); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; color: inherit; letter-spacing: inherit; }

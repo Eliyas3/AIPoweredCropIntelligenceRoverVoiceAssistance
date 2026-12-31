@@ -30,9 +30,10 @@ export function RoverView({ state, cameras, kind, picture, old, frame, taking, c
   const shown = failed && there ? 'failed' : !there ? state : !picture ? 'waiting' : old > OLD ? 'old' : 'online'
   const both = cameras && Object.values(cameras).every((one) => one.state !== 'offline')
   return (
-    <div className="leaf with-photo">
+    <div className="leaf with-photo steady">
+      {/* Read out when it changes. That is why an old picture counts in steps of ten seconds. */}
       <div className="head" role="status">
-        <h1 className="title" data-lead tabIndex={-1}>{shown === 'old' ? say.title.old(old) : say.title[shown]}</h1>
+        <h1 className="title" data-lead tabIndex={-1}>{shown === 'old' ? say.title.old(old < 10 ? old : old - (old % 10)) : say.title[shown]}</h1>
         <p className="lead" data-sup>{say.say[shown === 'failed' ? taking : shown]}</p>
         <p className="aside" data-sup>{say.where}</p>
       </div>

@@ -37,6 +37,7 @@ describe('the field, one step deeper', () => {
     expect(text).toContain('Water in the soil was not measured'); expect(text).toContain('Rain was not measured'); expect(text).toContain('The rover does not know where it is'); expect(text).toContain('No standing water was measured')
     expect(text).not.toMatch(/\b0(\.0+)?\b|NaN|null|undefined/)
   })
+  it('does not speak about the past before it is here', () => { expect(page({ past: null })).toContain(words.deeper.past.asking); expect(page()).toContain(words.deeper.past.none) })
   it('says what it feels like only when that is something else', () => {
     const air = (feels) => meaningsOf(reading(), { ...advice, feels }, true).find((one) => one.key === 'air').more
     expect(air(31)).toContain('31'); expect(air(25)).toBeFalsy()

@@ -23,7 +23,7 @@ export function changeOf(points, unit, name, live) {
 // The surface of the water in the glass is the past: earlier on the left, the newest value on the right.
 export function Past({ points, unit, name, live, now }) {
   const [at, setAt] = useState(null)
-  if (points.length < 3) return <div className="surface"><div className="bed" /></div>
+  if (points.length < 3) return <div className="surface" data-sup><div className="field-of-view" /><div className="bed" /></div> // an empty glass, as high as a full one
   const [low, high] = scaleOf(points, unit), from = points[0].at, long = points.at(-1).at - from
   const x = (one) => ((one.at - from) / long) * 100, y = (one) => 100 - ((one.value - low) / (high - low)) * 100
   const line = points.map((one) => `${x(one).toFixed(2)} ${y(one).toFixed(2)}`).join('L'), seen = at !== null && points[Math.min(at, points.length - 1)]
@@ -33,7 +33,7 @@ export function Past({ points, unit, name, live, now }) {
     setAt(points.reduce((best, one, i) => (Math.abs(one.at - wanted) < Math.abs(points[best].at - wanted) ? i : best), 0))
   }
   return (
-    <div className="surface">
+    <div className="surface" data-sup>
       <div className="field-of-view" role="img" aria-label={`${say.picture(name)}. ${changeOf(points, unit, name, live)}`} onPointerMove={look} onPointerDown={look} onPointerLeave={() => setAt(null)}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path className="body" d={`M0 100L${line}L100 100Z`} /><path className="skin" d={`M${line}`} /></svg>
         {seen && <i className="look" style={{ left: `${x(seen)}%` }} />}

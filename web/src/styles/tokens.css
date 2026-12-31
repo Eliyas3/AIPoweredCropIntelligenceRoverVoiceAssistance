@@ -55,6 +55,7 @@
   --column: 5.25rem;
   --words: 38%; /* on wide screens, next to the photo */
   --photo-low: 14rem;
+  --head-high: min(26rem, 48svh);
   --past-high: clamp(9rem, 26svh, 16rem);
   --drop: clamp(13rem, min(30vw, 52svh), 30rem);
   --thumb: 13rem;

@@ -16,7 +16,7 @@ export function meaningsOf(reading, advice, live) {
   return [
     { ...row('water', false, water ? say.water[much >= 45 ? 'much' : much >= 25 ? 'some' : 'little'] : say.water.none, water && `${names.water}, ${water.mm === null ? `${Math.round(much)}%` : `${Math.round(water.mm)}\u00a0mm`}`, !water && say.noWater) },
     row('soil', soil === null, say.soil[advice?.soil], `${names.soil}, ${Math.round(soil)}%`),
-    row('air', temperature === null, say.air[advice?.heat], `${names.air}, ${Math.round(temperature)}\u00a0°C`, advice?.feels - temperature >= 2 && say.feels(Math.round(advice.feels))),
+    row('air', temperature === null, say.air[advice?.heat], `${names.air}, ${Math.round(temperature)}\u00a0°C`, humidity !== null && advice?.feels - temperature >= 2 && say.feels(Math.round(advice.feels))),
     row('damp', humidity === null, say.damp[humidity >= 80 ? 'high' : humidity < 40 ? 'low' : 'middle'], `${names.damp}, ${Math.round(humidity)}%`),
     { key: 'rain', means: rain === null ? say.rain.missing : live ? say.rain[rain ? 'yes' : 'no'] : null, value: rain === null || live ? null : `${say.wet}: ${rain ? 'yes' : 'no'}` },
     { key: 'place', means: say.place[place ? 'known' : 'missing'], value: place ? `${say.position} ${place.lat.toFixed(4)}, ${place.lon.toFixed(4)}` : say.noPlace },
@@ -51,9 +51,9 @@ export function FieldCloser({ reading, advice, alerts, past, now }) {
         </div>
         <div className="shown" data-sup>
           <Choice label={say.show} options={Object.entries(say.short)} value={kind} onChange={setKind} />
-          <p role="status">{changeOf(points, unit, name, live)}</p>
+          <p>{past ? changeOf(points, unit, name, live) : say.past.asking}</p>
         </div>
-        <Past key={kind} points={points} unit={unit} name={name} live={live} now={now} />
+        <Past points={points} unit={unit} name={name} live={live} now={now} />
       </section>
       <div className="land" data-sup>
         <section className="means">
@@ -68,10 +68,10 @@ export function FieldCloser({ reading, advice, alerts, past, now }) {
         {points.length > 0 && (
           <details className="numbers">
             <summary><span className="button plain">{say.all}</span></summary>
-            <table>
+            <div className="scroll" tabIndex={0} role="region" aria-label={say.all}><table>
               <thead><tr><th scope="col">{say.time}</th>{Object.values(KINDS).map(([title, sign]) => <th key={title} scope="col">{title}, {sign}</th>)}</tr></thead>
               <tbody>{run.toReversed().map((one) => <tr key={one.at}><th scope="row">{new Date(one.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</th><td>{one.water ? Math.round(one.water.percent) : names.noWater}</td>{['soil', 'temperature', 'humidity'].map((key) => <td key={key}>{one[key] === null ? names.missing : Math.round(one[key])}</td>)}</tr>)}</tbody>
-            </table>
+            </table></div>
           </details>
         )}
         <div className="actions">

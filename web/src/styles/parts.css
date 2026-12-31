@@ -30,7 +30,7 @@ nav > .simple { background: var(--menu-tint); box-shadow: var(--cast); }
 .button[aria-busy] { cursor: progress; scale: none; }
 
 /* Pane: see Pane.jsx for why the words are there twice */
-.pane { position: relative; display: grid; grid-template: auto auto auto 1fr auto / minmax(0, 1fr) auto; width: 100%; max-width: var(--pane-wide); min-height: var(--pane-high); margin-inline: auto; align-self: start; border-radius: var(--r-pane); }
+.pane { position: relative; display: grid; grid-template: auto auto auto 1fr auto / minmax(0, 1fr) fit-content(52%); width: 100%; max-width: var(--pane-wide); min-height: var(--pane-high); margin-inline: auto; align-self: start; border-radius: var(--r-pane); }
 .pane > .simple.air { background: var(--air-tint); box-shadow: var(--cast); clip-path: inset(-3rem -3rem var(--level)); }
 .pane > .simple.wet { background: var(--water-tint); box-shadow: var(--cast); clip-path: inset(calc(100% - var(--level)) -3rem -3rem); }
 .tone { position: relative; grid-area: 1 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; padding: var(--s5) var(--pane-in) var(--s7); min-width: 0; }
