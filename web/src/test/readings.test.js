@@ -50,5 +50,5 @@ it('history leaves out what was only tried, oldest first', () => {
 describe('age', () => {
   it('is live for 35 seconds', () => { expect(isLive(0, 35999)).toBe(true); expect(isLive(0, 36000)).toBe(false) })
   it('is never negative when a clock is wrong', () => expect(ageOf(5000, 0)).toBe(0))
-  it.each([[0, 'just now'], [2, '2 seconds ago'], [59, '59 seconds ago'], [60, '1 minute ago'], [3599, '59 minutes ago'], [3600, '1 hour ago'], [86400, '1 day ago'], [259200, '3 days ago']])('%i seconds: %s', (s, say) => expect(words.age(s)).toBe(`Your field, ${say.replace(/(\d) /, '$1\u00a0')}`)) // a number never stands alone at the end of a line
+  it.each([[0, 'just now'], [2, '2 seconds ago'], [59, '59 seconds ago'], [60, '1 minute ago'], [3599, '59 minutes ago'], [3600, '1 hour ago'], [86400, '1 day ago'], [259200, '3 days ago'], [30 * 86400, '30 days ago'], [400 * 86400, 'more than 30 days ago']])('%i seconds: %s', (s, say) => expect(words.age(s)).toBe(`Your field, ${say.replace(/(\d|just) /, '$1\u00a0')}`)) // a number never stands alone at the end of a line
 })

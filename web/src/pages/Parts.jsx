@@ -17,6 +17,8 @@ const FIELDS = [
   ['Water through the numbers', sample({ water: { percent: 18, mm: 8 }, rain: false }), { say: 'fine' }],
   ['Dry, water it now', sample({ soil: 12, rain: false, temperature: 41, water: null }), { say: 'dry', now: true }],
   ['Three days old', sample({ at: NOW - 3 * 86400000, water: { percent: 100, mm: 45 } }), { say: 'flood' }],
+  ['The highest numbers', sample({ soil: 100, temperature: -12, humidity: 100, water: { percent: 100, mm: 120 } }), { say: 'flood' }],
+  ['Only per cent, a year old', sample({ at: NOW - 400 * 86400000, water: { percent: 34.6, mm: null } }), { say: 'wait' }],
   ['Nothing measured but the time', { at: NOW - 1000, soil: null, temperature: null, humidity: null, rain: false, water: null }, null],
 ]
 const LONG = 'Check the leaf that stands furthest from the road'

@@ -71,5 +71,5 @@
 :lang(hi), :lang(pa) { --tight: 0em; --lh-title: 1.18; --lh-text: 1.55; }
 
 @media (max-width: 43.75em) {
-  :root { --t-huge: 20.5vw; --t-number: clamp(2.125rem, 11.5vw, 3.875rem); --t-unit: clamp(1.0625rem, 5vw, 1.75rem); --pane-high: min(36.75rem, 100svh - 8rem); --window-high: 8.25rem; --bar: 4rem; }
+  :root { --t-huge: 20.5vw; --t-number: clamp(2.125rem, 10.2vw, 3.875rem); --t-unit: clamp(1.0625rem, 5vw, 1.75rem); --pane-high: min(36.75rem, 100svh - 8rem); --window-high: 8.25rem; --bar: 4rem; }
 }

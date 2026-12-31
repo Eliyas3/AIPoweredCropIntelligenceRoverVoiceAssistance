@@ -80,9 +80,10 @@ dd.missing { font-size: var(--t-body); letter-spacing: 0; line-height: 1.2; whit
   .tone { padding-block: var(--s5); }
   .top { align-items: start; flex-wrap: wrap; }
   .age { max-width: 8em; }
-  .deep { flex: none; flex-direction: column-reverse; align-items: end; gap: var(--s1); }
+  .deep { flex: none; flex-direction: column-reverse; align-items: start; text-align: start; gap: var(--s1); }
   .pane .title { margin-top: var(--s6); }
-  .pane dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column)), 1fr)); align-items: start; gap: var(--s3); padding-bottom: var(--s4); }
+  .pane dl { justify-content: space-between; align-items: start; gap: var(--s3); padding-bottom: var(--s4); }
+  .pane dt, .pane .missing { max-width: var(--column); }
   .pane .action { grid-row: 6; grid-column: 1; margin: 0 var(--s3) var(--s3); }
   .pane .button { width: 100%; }
 }
