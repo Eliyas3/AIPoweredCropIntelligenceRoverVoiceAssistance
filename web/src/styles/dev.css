@@ -6,4 +6,5 @@
 .row { display: flex; flex-wrap: wrap; align-items: start; gap: var(--s5); }
 .part-stage { min-height: 0; background: var(--mist-deep); padding: var(--s5) var(--edge); border-radius: var(--r-field); }
 .part-stage header { position: relative; padding: 0; }
+.part-leaf { background: var(--leaf); }
 .part-stage .start { min-height: 44rem; }

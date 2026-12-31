@@ -4,8 +4,12 @@ import { Button } from '../parts/Button.jsx'
 import { Choice, NumberField } from '../parts/Inputs.jsx'
 import { Menu } from '../parts/Menu.jsx'
 import { Notice } from '../parts/Notice.jsx'
+import { AnswerView } from './Answer.jsx'
+import { CloserView } from './Closer.jsx'
 import { FieldView } from './Field.jsx'
+import { TakePhotoView } from './Leaf.jsx'
 import { Start } from './Start.jsx'
+import { StepsView } from './Steps.jsx'
 
 // Only while developing: http://localhost:3000/#/parts
 // Everything on this page is made-up sample data. The build does not contain this file.
@@ -20,6 +24,26 @@ const FIELDS = [
   ['The highest numbers', sample({ soil: 100, temperature: -12, humidity: 100, water: { percent: 100, mm: 120 } }), { say: 'flood' }],
   ['Only per cent, a year old', sample({ at: NOW - 400 * 86400000, water: { percent: 34.6, mm: null } }), { say: 'wait' }],
   ['Nothing measured but the time', { at: NOW - 1000, soil: null, temperature: null, humidity: null, rain: false, water: null }, null],
+]
+// The longest and the shortest that the server can send about a leaf
+const photo = { key: 'sample', width: 256, height: 256, sample: 'Pepper' }
+const leaf = (more) => ({ kind: 'ill', name: 'Two-Spotted Spider Mite', crop: 'strawberry', pest: true, sure: 57, damage: 0.4, count: 1, spots: [{ x: 3, y: 4, w: 1200, h: 90, sure: 0.5, label: null }], leaves: [], mask: null, heat: null, steps: null,
+  others: [['Two-Spotted Spider Mite', 57], ['Haunglongbing (Citrus Greening) (Orange)', 22], ['Leaf Blight (Isariopsis Leaf Spot) (Grape)', 0]].map(([name, sure]) => ({ name, sure })),
+  todo: 'The plant needs help now. Look at the leaves and stems nearby for the same marks.',
+  advice: { now: 'Active canopy intervention required.', look: 'Inspect nearby leaves.', treatment: 'Chlorothalonil/mancozeb-based-protectant-fungicide, 7-10 day intervals.' },
+  technical: { model: 'EfficientNetV2-S Server-Grade', accuracy: 0.9513, blur: 1284.000000001, times: [['name', 0.4], ['all', 12840]] }, forced: true, ...more })
+const step = { number: 6, title: 'Classification', simple: 'The leaf was compared.', technical: 'softmax(efficientnet_v2_s.classifier(x))[0:39].topk(3)', picture: null }
+const LEAVES = [
+  ['camera refused, on a phone', <TakePhotoView state="refused" phone />],
+  ['camera asking', <TakePhotoView state="asking" />],
+  ['refused, may go on', <AnswerView stage="refused" why="unchecked" photo={photo} />],
+  ['no server', <AnswerView stage="problem" why="offline" photo={photo} />],
+  ['long name, photo did not pass', <AnswerView stage="answer" photo={photo} answer={leaf()} />],
+  ['short, nothing measured', <AnswerView stage="answer" photo={{ ...photo, sample: null }} answer={leaf({ name: 'Rust', crop: null, pest: false, sure: 100, damage: null, forced: false, todo: '' })} />],
+  ['not sure, no name', <AnswerView stage="answer" photo={photo} answer={leaf({ kind: 'unsure', others: [] })} />],
+  ['a closer look', <CloserView photo={photo} answer={leaf()} />],
+  ['a closer look with little', <CloserView photo={photo} answer={leaf({ kind: 'healthy', others: [{ name: 'Healthy', sure: 97 }], advice: {} })} />],
+  ['steps', <StepsView answer={leaf({ steps: [step] })} />],
 ]
 const LONG = 'Check the leaf that stands furthest from the road'
 
@@ -66,6 +90,7 @@ export default function Parts() {
         <Choice label="ਫ਼ਸਲ" options={[['a', 'ਝੋਨਾ'], ['b', 'ਕਣਕ'], ['c', 'ਟਮਾਟਰ']]} value="a" />
       </div></Part>
       <Part name="Menu and window, simple glass"><Scene><Menu page="start" /><Start /></Scene></Part>
+      {LEAVES.map(([name, page]) => <Part key={name} name={`Leaf: ${name}`}><div className="stage part-stage part-leaf" data-version="simple" data-ink="milk">{page}</div></Part>)}
       {FIELDS.map(([name, reading, advice]) => (
         <Part key={name} name={`Pane: ${name}`}><Scene level={reading.water?.percent}><FieldView state="ok" reading={reading} advice={advice} now={NOW} /></Scene></Part>
       ))}

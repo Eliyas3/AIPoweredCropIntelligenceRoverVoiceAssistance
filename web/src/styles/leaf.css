@@ -39,7 +39,9 @@
 .table button:focus-visible span { background: var(--milk); color: var(--leaf); }
 
 /* A closer look, step by step: longer pages, so everything moves together */
-.long-page { max-width: 80rem; width: 100%; margin-inline: auto; }
+.long-page { max-width: 98rem; width: 100%; }
+.leaf > .notice { max-width: none; gap: 0; justify-items: stretch; }
+.leaf > .notice .button { margin-top: 0; }
 .closer { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto auto 1fr; column-gap: var(--s8); container-type: normal; }
 .closer > * { grid-column: 1; }
 .closer figure { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: calc(var(--bar) + var(--s7)); align-self: start; margin: 0; display: grid; gap: var(--s4); justify-items: start; }
@@ -49,7 +51,8 @@
 .advice h2, .others h2, .facts h2 { margin-bottom: var(--s3); }
 .advice dt, .advice dd { font-size: var(--t-body); letter-spacing: 0; line-height: var(--lh-text); white-space: normal; margin: 0; }
 .advice dt { font-weight: var(--w-strong); }
-.advice dl { display: grid; gap: var(--s4); }
+.advice dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+.advice dd { overflow-wrap: anywhere; }
 .others ul { list-style: none; padding: 0; display: grid; gap: var(--s2); }
 .others li { display: flex; justify-content: space-between; gap: var(--s4); max-width: var(--entry); }
 .others b, .facts td { font-weight: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -74,6 +77,9 @@
 .leaf .choice legend { position: absolute; clip-path: inset(50%); }
 .leaf .choice { position: relative; }
 
+@media (prefers-reduced-motion: reduce) {
+  .table button, .photo [data-seen] { transition: none; }
+}
 @media (max-width: 43.75em) {
   main:has(> .leaf) { padding-top: var(--s5); }
   .leaf { max-width: none; }

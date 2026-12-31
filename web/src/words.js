@@ -31,7 +31,7 @@ export const words = {
     sample: 'Sample leaves',
     retry: 'Try the camera again',
   },
-  samples: { leaf: (crop) => `${crop} leaf`, title: 'Choose a leaf', say: 'These six leaves are samples. They are not from your field.', none: { title: 'The sample leaves are not there', say: 'The server did not send them. You can still take a photo.', go: 'Take a photo' } },
+  samples: { leaf: (crop) => `${crop} leaf`, title: 'Choose a leaf', say: 'These leaves are samples. They are not from your field.', none: { title: 'The sample leaves are not there', say: 'The server did not send them. You can still take a photo.', go: 'Take a photo' } },
 
   wait: { opening: 'Opening the photo', checking: 'Is this a clear photo of a leaf?', looking: 'Looking at your leaf', lookingSample: 'Looking at the sample leaf', long: 'This takes longer than usual. We are still waiting for the server.', stop: 'Stop' },
 
@@ -52,9 +52,9 @@ export const words = {
     new: 'Take a new photo',
   },
   problem: {
-    offline: { title: 'We cannot reach the server', say: 'Your photo is still here. Check the internet connection of your phone, then try again.' },
+    offline: { title: 'We cannot reach the server', say: 'Your photo is still here. Check your internet connection, then try again.' },
     slow: { title: 'The server did not answer', say: 'Your photo is still here. Try again in a moment.' },
-    notReady: { title: 'The server is not ready yet', say: 'It cannot look at leaves at the moment. Your photo is still here. Try again in a minute.' },
+    notReady: { title: 'The server is not ready yet', say: 'It cannot look at leaves at the moment. Your photo is still here. Try again in a moment.' },
     server: { title: 'Something went wrong on the server', say: 'Your photo is still here. Try again.' },
     go: 'Try again',
   },
@@ -115,7 +115,7 @@ export const words = {
     words: 'Words',
     kinds: { simple: 'Simple', technical: 'Technical' },
     asking: { title: 'Asking the server for the steps', say: 'This takes a few seconds.' },
-    problem: { title: 'The server did not send the steps', say: 'The answer about your leaf is still right here.', go: 'Ask again' },
+    problem: { title: 'The server did not send the steps', say: 'The answer about your leaf is not lost.', go: 'Ask again' },
     plain: ['The photo was looked at', 'It was made the right size', 'It was turned into numbers', 'Edges, spots and patterns were found', 'Some places counted more', 'The leaf was compared with the ones we know', 'Single spots were marked', 'The damaged part was measured', 'Everything was put together'],
     accuracy: (n) => `This model named ${n}% of clean test photos correctly. Photos from a field are harder.`,
     numbers: 'The numbers',
@@ -147,7 +147,7 @@ export const words = {
     },
     old: 'This is an old reading. The field may be different now.',
     none: { title: 'The rover has not measured yet', say: 'Switch on the rover next to your plants. The first reading appears here by itself.' },
-    offline: { title: 'We cannot reach the rover’s server', say: 'Check the internet connection of your phone. This page tries again by itself.' },
+    offline: { title: 'We cannot reach the rover’s server', say: 'Check your internet connection. This page tries again by itself.' },
     asking: { title: 'Asking the rover' },
     go: 'Check a leaf',
   },
