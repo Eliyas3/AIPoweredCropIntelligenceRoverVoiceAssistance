@@ -55,16 +55,17 @@ export function readAdvice(sent) {
   const flood = sent.environmental_risk?.flood_risk_level, water = sent.irrigation_advisory?.recommendation, urgency = sent.irrigation_advisory?.urgency
   // The server also warns when the soil is full and it rains. Then nothing stands in the field yet.
   const standing = number(sent.sensor_telemetry?.water_level_pct)
+  const why = readWhy(sent.irrigation_advisory?.rationale, standing, number(sent.sensor_telemetry?.soil_moisture_pct))
   let say = 'unknown'
   if (flood === 'WARNING' || flood === 'CRITICAL_WATERLOGGING') say = standing !== null && standing < STANDING ? 'wet' : 'flood'
   else if (water === 'EXCESSIVE_WATER_RISK') say = 'wet'
   else if (water === 'IRRIGATE_NOW') say = 'dry'
-  else if (water === 'DELAY_IRRIGATION') say = 'wait'
+  else if (water === 'DELAY_IRRIGATION') say = why?.[0] === 'rain' ? 'rain' : 'wait' // it says wait for a full soil, but also for a dry one while it rains
   else if (water === 'MONITOR') say = 'fine'
   return {
     say,
-    now: say === 'dry' && (urgency === 'IMMEDIATE' || urgency === 'HIGH'),
-    why: readWhy(sent.irrigation_advisory?.rationale, standing, number(sent.sensor_telemetry?.soil_moisture_pct)),
+    now: say === 'dry' && urgency === 'IMMEDIATE',
+    why,
     heat: HEAT[sent.environmental_risk?.heat_risk_level] ?? null,
     feels: number(sent.environmental_risk?.heat_stress_index),
     soil: SOIL[sent.environmental_risk?.water_stress_level] ?? null,

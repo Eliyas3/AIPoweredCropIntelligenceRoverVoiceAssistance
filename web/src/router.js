@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 // The server only knows "/", so every address of ours stands behind the hash: #/field
 export const PAGES = ['start', 'leaf', 'field', 'crops', 'how']
 // One step further on the same page: #/leaf/answer
-const DEEPER = { leaf: ['rover', 'samples', 'answer', 'closer', 'steps'], field: ['closer'] }
+const DEEPER = { leaf: ['rover', 'samples', 'answer', 'closer', 'steps'], field: ['closer'], crops: ['try'] }
 
 export function readAddress(hash) {
   const [first = '', ...rest] = hash.replace(/^#\/?/, '').split('/')

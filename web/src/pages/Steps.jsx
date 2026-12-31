@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { askMore } from '../leaf/check.js'
 import { Button } from '../parts/Button.jsx'
 import { Choice } from '../parts/Inputs.jsx'
@@ -35,7 +35,13 @@ function Facts({ answer }) {
 // #/leaf/steps: for people who want to know how it decides
 export function StepsView({ answer, more }) {
   const [kind, setKind] = useState('simple')
+  const before = useRef(answer.steps)
   useEffect(() => { if (!answer.steps && more !== 'problem') askMore() }, [])
+  // The note that was shown while we asked is gone now. Who works with the keyboard goes on from the headline.
+  useEffect(() => {
+    if (answer.steps && !before.current && document.activeElement === document.body) document.querySelector('[data-lead]')?.focus({ preventScroll: true })
+    before.current = answer.steps
+  }, [answer.steps])
   const back = <Button kind="plain" href={to('leaf/closer')}>{closer.title}</Button>
   if (!answer.steps) {
     const told = more === 'problem' ? say.problem : say.asking

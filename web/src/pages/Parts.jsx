@@ -6,8 +6,11 @@ import { Menu } from '../parts/Menu.jsx'
 import { Notice } from '../parts/Notice.jsx'
 import { AnswerView } from './Answer.jsx'
 import { CloserView } from './Closer.jsx'
+import { Crops } from './Crops.jsx'
+import { TryView } from './CropsTry.jsx'
 import { FieldView } from './Field.jsx'
 import { FieldCloser } from './FieldCloser.jsx'
+import { HowView } from './How.jsx'
 import { TakePhotoView } from './Leaf.jsx'
 import { RoverView } from './Rover.jsx'
 import { Start } from './Start.jsx'
@@ -57,6 +60,23 @@ const DEEPER = [
   ['three days old', { reading: sample({ at: NOW - 3 * 86400000 }), advice: null, alerts: [alert()], past: null }],
 ]
 const ROVER = [['both cameras, an old picture', { state: 'online', kind: 'rpi', cameras: { rpi: { state: 'online' }, esp32: { state: 'online' } }, picture: {}, old: 4000 }], ['fault', { state: 'camera_error' }], ['taking a photo', { state: 'online', picture: {}, old: 0, taking: 'busy' }]]
+// The way from the field to the page, with the longest sentences and with nothing known
+const HOW = [
+  ['the longest sentences', { state: 'ok', reading: sample({ at: NOW - 400 * 86400000 }), system: { server: true, models: { leaf: false, crops: false }, cameras: { rpi: { state: 'reconnecting' }, esp32: { state: 'offline' } } } }],
+  ['no water in the soil', { state: 'ok', reading: sample({ soil: 0 }), system: { server: true, models: { leaf: true, crops: null }, cameras: { rpi: null, esp32: { state: 'online' } } } }],
+  ['full, no answer yet', { state: 'ok', reading: sample({ soil: 100 }), system: null }],
+]
+// The longest names, the closest numbers, and nothing at all
+const crop = (...list) => list.map(([name, sure]) => ({ name, sure })), OPTIONS = crop(['Pomegranate', 38], ['Pigeon peas', 37], ['Kidney beans', 25])
+const CROPS = [
+  ['close together, frost and rain', <Crops state="ok" reading={sample({ temperature: -12, humidity: 100 })} crops={OPTIONS} now={NOW} />],
+  ['one crop only', <Crops state="ok" reading={sample({ rain: null, humidity: null })} crops={crop(['Rice', 100])} now={NOW} />],
+  ['a name that nobody knows, a year old', <Crops state="ok" reading={sample({ at: NOW - 400 * 86400000 })} crops={crop(['Watermelon with a very long name', 52], ['Black gram', 3], ['Jute', 1])} now={NOW} />],
+  ['one large, two tiny', <Crops state="ok" reading={sample()} crops={crop(['Pomegranate', 97], ['Kidney beans', 2], ['Pigeon peas', 1])} now={NOW} />],
+  ['not measured yet', <Crops state="none" reading={null} crops={[]} now={NOW} />],
+  ['tried numbers', <div className="trying"><section className="result"><TryView result={{ values: { temperature: -10, humidity: 100, rain: false }, crops: OPTIONS }} /></section></div>],
+  ['tried, no answer', <div className="trying"><section className="result"><TryView result={{ problem: 'slow' }} /></section></div>],
+]
 const LONG = 'Check the leaf that stands furthest from the road'
 
 const Part = ({ name, dark, children }) => <section className="part" data-dark={dark}><h2>{name}</h2>{children}</section>
@@ -105,6 +125,8 @@ export default function Parts() {
       {LEAVES.map(([name, page]) => <Part key={name} name={`Leaf: ${name}`}><div className="stage part-stage part-leaf" data-version="simple" data-ink="milk">{page}</div></Part>)}
       {ROVER.map(([name, more]) => <Part key={name} name={`Rover: ${name}`}><div className="stage part-stage part-leaf" data-version="simple" data-ink="milk"><RoverView {...more} /></div></Part>)}
       {DEEPER.map(([name, more]) => <Part key={name} name={`Field, deeper: ${name}`}><Scene><FieldCloser now={NOW} {...more} /></Scene></Part>)}
+      {HOW.map(([name, more]) => <Part key={name} name={`How it works: ${name}`}><Scene><HowView now={NOW} {...more} /></Scene></Part>)}
+      {CROPS.map(([name, page]) => <Part key={name} name={`Crops: ${name}`}><Scene>{page}</Scene></Part>)}
       {FIELDS.map(([name, reading, advice]) => (
         <Part key={name} name={`Pane: ${name}`}><Scene level={reading.water?.percent}><FieldView state="ok" reading={reading} advice={advice} now={NOW} /></Scene></Part>
       ))}

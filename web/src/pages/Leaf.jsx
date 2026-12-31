@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ask } from '../api/request.js'
 import { isPhone, pick, useCamera } from '../leaf/camera.js'
 import { start } from '../leaf/check.js'
@@ -13,7 +13,12 @@ const toAnswer = () => go('leaf/answer')
 
 // #/leaf: the live picture in the place where the photo stays afterwards
 export function TakePhoto() {
-  const camera = useCamera(), { state } = camera
+  const camera = useCamera(), { state } = camera, before = useRef(state)
+  // The button that was pressed is gone in the next state. Who works with the keyboard goes on from the headline.
+  useEffect(() => {
+    if (before.current !== state && before.current !== 'asking' && document.activeElement === document.body) document.querySelector('[data-lead]')?.focus({ preventScroll: true })
+    before.current = state
+  }, [state])
   return <TakePhotoView state={state} video={camera.video} frame={camera.frame} phone={isPhone()} onTake={camera.take} onRetake={camera.retake} onRetry={camera.open} onCheck={() => camera.use().then(toAnswer)} />
 }
 
@@ -22,7 +27,7 @@ export function TakePhotoView({ state, video, frame, phone, onTake, onRetake, on
   const file = () => pick({ then: toAnswer })
   return (
     <div className="leaf with-photo">
-      <div className="head" key={state}>
+      <div className="head" role="status">
         <h1 className="title" data-lead tabIndex={-1}>{told.title}</h1>
         {told.say && <p className="lead" data-sup>{told.say}</p>}
         <p className="aside" data-sup>{say.where}</p>
@@ -62,9 +67,9 @@ export function Samples() {
       <h1 className="title" data-lead tabIndex={-1}>{table.title}</h1>
       <p className="lead" data-sup>{table.say}</p>
       <ul data-sup>
-        {(list ?? Array.from({ length: 6 }, (_, id) => ({ id }))).map((one) => (
+        {(list ?? Array.from({ length: 6 }, (_, id) => ({ id }))).map((one, i, all) => (
           <li key={one.id}>
-            <button type="button" disabled={!one.url} onClick={() => choose(one)}><img src={one.url} alt="" width="384" height="256" /><span>{one.crop ? table.leaf(one.crop) : '\u00a0'}</span></button>
+            <button type="button" disabled={!one.url} onClick={() => choose(one)}><img src={one.url} alt="" width="384" height="256" /><span>{one.crop ? table.leaf(one.crop, all.slice(0, i).filter(({ crop }) => crop === one.crop).length + 1) : '\u00a0'}</span></button>
           </li>
         ))}
       </ul>

@@ -36,7 +36,13 @@ describe('advice', () => {
     expect(advice(flood, water).say).toBe(say)
     expect(words.field.title[say]).toBeTruthy(); expect(words.field.todo[say]).toBeTruthy()
   })
-  it('knows when it is urgent', () => { expect(advice('NORMAL', 'IRRIGATE_NOW', 'IMMEDIATE').now).toBe(true); expect(advice('NORMAL', 'IRRIGATE_NOW').now).toBe(false) })
+  it('knows when it is urgent', () => { expect(advice('NORMAL', 'IRRIGATE_NOW', 'IMMEDIATE').now).toBe(true); expect(advice('NORMAL', 'IRRIGATE_NOW', 'HIGH').now).toBe(false) })
+  it('rain is no reason to say that the soil has enough water', () => {
+    const wait = (rationale) => readAdvice({ irrigation_advisory: { recommendation: 'DELAY_IRRIGATION', rationale } }).say
+    expect(wait('Active rainfall detected by raindrop module. Suspend all automated irrigation cycles.')).toBe('rain')
+    expect(wait('Soil is near maximum saturation at 91.0%.')).toBe('wait')
+    expect(words.field.title.rain).toBeTruthy(); expect(words.field.todo.rain).toBeTruthy()
+  })
   it('drops the invented one', () => expect(readAdvice({ observation_id: 'obs-init-sample', environmental_risk: { flood_risk_level: 'WARNING' } })).toBeNull())
   it('survives an empty answer', () => expect(readAdvice({}).say).toBe('unknown'))
 })

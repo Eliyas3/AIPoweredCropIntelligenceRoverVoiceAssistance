@@ -7,7 +7,6 @@ export const words = {
   name: 'Crop Intelligence Rover',
   menu: { label: 'Pages', leaf: 'Leaf', field: 'Field', crops: 'Crops', how: 'How it works', howShort: 'Help' },
   start: { title: 'Show me the leaf', say: 'Take a photo. You will read what is wrong and what to do.', go: 'Take a photo' },
-  soon: { title: 'This page is not ready yet', say: 'We are still building it.', go: 'Back to the start' },
   lost: { title: 'There is no page here', say: 'The address may have a mistake.', go: 'Back to the start' },
 
   camera: {
@@ -47,12 +46,13 @@ export const words = {
       gone: 'The camera is not there any more. Look at the rover, then try again.', slow: 'The camera did not answer in time. Try again.', failed: 'Something went wrong. Try again.',
     },
     where: 'The photo goes to our server. It may also send a small copy to Groq, an outside AI service, to see if it shows a leaf.',
+    picture: 'The rover on a table',
     which: 'Camera', kinds: { rpi: 'Main camera', esp32: 'Small camera' },
     take: 'Check this leaf', taking: 'Taking a photo', phone: 'Use my phone',
     refused: 'Take it again, or use the camera of your phone.',
     wait: 'Do not treat it yet. Take a new photo with your phone, about 15 cm from the leaf.',
   },
-  samples: { leaf: (crop) => `${crop} leaf`, title: 'Choose a leaf', say: 'These leaves are samples. They are not from your field.', none: { title: 'The sample leaves are not there', say: 'The server did not send them. You can still take a photo.', go: 'Take a photo' } },
+  samples: { leaf: (crop, n = 1) => (n > 1 ? `Another ${crop.toLowerCase()} leaf` : `${crop} leaf`), title: 'Choose a leaf', say: 'These leaves are samples. They are not from your field.', none: { title: 'The sample leaves are not there', say: 'The server did not send them. You can still take a photo.', go: 'Take a photo' } },
 
   wait: { opening: 'Opening the photo', checking: 'Is this a clear photo of a leaf?', looking: 'Looking at your leaf', lookingSample: 'Looking at the sample leaf', long: 'This takes longer than usual. We are still waiting for the server.', stop: 'Stop' },
 
@@ -154,6 +154,7 @@ export const words = {
       wet: 'Your field has too much water',
       dry: 'Your field needs water',
       wait: 'Your field has enough water for now',
+      rain: 'It is raining on your field',
       fine: 'Your field is fine for now',
       unknown: 'Here is what the rover measured',
     },
@@ -163,6 +164,7 @@ export const words = {
       dryNow: 'Water it now.',
       dry: 'Water it today.',
       wait: 'Wait with watering.',
+      rain: 'Wait with watering.',
       fine: 'You do not need to do anything. Look again later.',
       unknown: 'There is no watering advice for this reading.',
     },
@@ -226,6 +228,119 @@ export const words = {
     helps: 'What helps', treatment: 'Treatment, in the words of the server',
     because: (weather) => `We say this because of the weather: ${weather}.`,
     latin: (name) => `Experts call it ${name}.`,
+  },
+
+  // Which crop suits the weather
+  crops: {
+    title: {
+      clear: 'This crop fits your weather best',
+      close: 'No crop is clearly the best',
+      wasClear: 'This crop fitted best. It may be different now.',
+      wasClose: 'No crop was clearly best. It may be different now.',
+    },
+    sure: (n) => `${n}% sure`,
+    values: ({ temperature, humidity, rain }) => [`${Math.round(temperature)}\u00a0°C`, humidity !== null && `${Math.round(humidity)}% damp`, rain !== null && (rain ? 'rain' : 'no rain')].filter(Boolean).join(', '),
+    only: 'Only the air, the damp and the rain of one moment count here. Not your soil, the season or the price.',
+    go: 'Try other numbers', own: 'Try your own numbers',
+    none: { title: 'The rover has not measured yet', say: 'Switch on the rover next to your plants. The crops appear here by themselves.' },
+    offline: { title: 'We cannot reach the rover’s server', say: 'Check your internet connection. This page tries again by itself.' },
+    asking: { title: 'Asking the rover' },
+    nothing: { title: 'The server named no crop for this reading', say: 'This page asks again with the next reading.' },
+    anyway: 'You can also write down numbers yourself.',
+    counts: {
+      title: 'What counts here',
+      list: [
+        ['The weather of one moment', 'Only the air, the damp and the rain that the rover measured. But a crop grows for months.'],
+        ['Not the water in the soil', 'The rover measures it, but it does not change these crops.'],
+        ['Rain is assumed', 'The rover only feels wet or dry. The server then counts 120 mm of rain for wet, and 20 mm for dry.'],
+      ],
+    },
+    before: {
+      title: 'Before you sow',
+      list: [
+        ['Ask somebody who knows your land', 'Talk to your local agriculture officer before you buy seed.'],
+        ['There are more crops than these', 'The model knows 22 crops. It cannot name any other.'],
+        ['It was not tested on a real field', 'In the team’s own test it named 410 of 440 examples correctly. We have no number for real fields.'],
+      ],
+    },
+    // Numbers that somebody only tries. Every sentence says "if".
+    try: {
+      title: 'What if the weather were different?',
+      say: 'Write down your own numbers. They have nothing to do with your field.',
+      degrees: (n) => `${Math.round(n)}\u00a0°C`,
+      has: (value, ago) => `Your field: ${value}${ago ? `, ${ago}` : ''}`,
+      rain: 'Rain', rains: { yes: 'It rains', no: 'It is dry' },
+      rainThere: (yes) => (yes ? 'rain' : 'no rain'),
+      fault: (kind, min, max) => `${kind === 'empty' ? 'Write a number' : 'It must be'} from ${min} to ${max}.`.replace('-', '−'),
+      choose: 'Choose one of the two.',
+      go: 'Show the crops', asking: 'Asking the server',
+      // Without a measured soil the server still insists on a value. Then the note says which one goes along.
+      voice: (soil) => (soil ? 'The rover’s voice assistant will use these numbers too, until the rover measures again.' : 'The rover’s voice assistant will use these numbers too, and 50% for the soil. Nobody measured that.'),
+      back: 'Back to your field',
+      result: 'The answer for your numbers',
+      answer: ({ temperature, humidity, rain }, clear) => `If it has ${temperature}\u00a0°C, ${humidity}% damp in the air and ${rain ? 'rain' : 'no rain'}, ${clear ? 'this crop would fit best' : 'no crop would clearly be the best'}`.replace('has -', 'has −'),
+      problem: {
+        offline: { title: 'We cannot reach the server', say: 'Your numbers are still here. Check your internet connection, then ask again.' },
+        slow: { title: 'The server did not answer', say: 'Your numbers are still here. Ask again in a moment.' },
+        server: { title: 'Something went wrong on the server', say: 'Your numbers are still here. Ask again.' },
+      },
+    },
+  },
+
+  // How the rover, the models and the rules work, and what is working now
+  how: {
+    title: 'How it works',
+    // The first sentence: is all of it working now, and if not, what to do
+    all: {
+      asking: 'We are looking if everything is working.',
+      well: 'Everything is working right now.',
+      partly: 'Not every part answered. We ask again in a moment.',
+      server: 'We cannot reach the server. Check your internet connection.',
+      leaf: 'The server cannot look at leaves now. Try again later.',
+      crops: 'The server cannot suggest crops now. The rest is working.',
+      none: 'The rover has not measured yet. Look if it is switched on.',
+      old: 'The rover is silent. Look if it is switched on.',
+      fault: 'The rover’s camera has a fault. Use your phone.',
+      joining: 'The rover’s camera is not ready yet. Use your phone.',
+      cameras: 'The rover’s cameras are off. Use your phone.',
+    },
+    // Each part of the way, and how it is now
+    way: { measure: 'The rover measures your field.', look: 'Two cameras look at the leaves.', think: 'The server works it out.', read: 'You read here what to do.' },
+    asking: 'We are asking.',
+    measured: { live: (ago) => `Last time: ${ago}.`, old: (span) => `It has been silent for ${span}.`, none: 'It has not measured yet.', offline: 'We cannot ask it now.' },
+    cameras: { rpi: 'The main camera', esp32: 'the small camera', states: { online: 'is on', offline: 'is off', connecting: 'is connecting', reconnecting: 'lost its connection', camera_error: 'has a fault' }, both: 'Both are off.', unknown: 'We cannot ask them now.' },
+    server: { ready: 'It is there, and its models are ready.', leaf: 'It is there, but not ready for leaves.', crops: 'It is there, but not ready for crops.', none: 'It is there, but its models are not ready.', unknown: 'It is there. We do not know if its models are ready.', gone: 'We cannot reach it.' },
+
+    rover: {
+      title: 'This is the rover',
+      say: 'A person drives it, with the rover’s own page on its own Wi-Fi: agrirover.local. This website cannot move it.',
+      sensors: 'Its sensors in this picture:',
+      sees: [['Blue', 'air and damp'], ['Red', 'standing water'], ['Black', 'water in the soil'], ['Green', 'rain']],
+      alt: 'The rover on a table: a white plate on yellow wheels, an arm, many cables, and small sensors at its front edge',
+      by: 'Photo: Team Innovex',
+    },
+    leaf: { title: 'From a photo to a name', say: ['First we check if the photo shows a leaf. Then a model compares it with what it learned: 26 illnesses and pests and 12 healthy leaves, from 14 crops.', 'When it is less than 50% sure, we give no name.'] },
+    crops: { title: 'From weather to a crop', say: ['A model learned from 2,200 examples which of 22 crops fits the air, the damp and the rain. Water in the soil does not count.', 'The rover only feels if it rains. We count 120\u00a0mm for rain and 20\u00a0mm for none.'] },
+    water: { title: 'When to water', say: ['The server follows fixed rules, no model. The water in the soil counts most.', 'When it rains, you wait. When much water stands in the field, you let it run off first.'], now: (n) => `Your field now: ${n}%`, from: (low, high) => `${low} to ${high}%` },
+    // From how much water in the soil, in per cent, and what the server then advises
+    soil: [[80, 'Wait with watering'], [45, 'Good'], [30, 'Enough for now'], [18, 'Water it today'], [0, 'Water it now, plenty']],
+    photo: { title: 'What happens to a photo', say: ['Our server looks at it and does not save it. It may send a small copy to Groq, an outside AI service, to see if it shows a leaf.', 'There is no account, no cookie and no tracking.'] },
+    limits: { title: 'What it cannot do', say: ['It knows only those 14 crops. Photos from a field are harder than the clean ones that it was tested with.', 'It keeps the last 50 readings, until the server starts again.'] },
+
+    numbers: 'Show the test results', less: 'Hide the test results', tested: 'Test results',
+    heads: ['Task', 'Result', 'Measured on'],
+    results: [
+      ['Name the illness', 'EfficientNetV2-S', '95.13% correct', 'Test photos, mostly clean ones as in a laboratory'],
+      ['Name the illness in a field', 'EfficientNetV2-S', 'Not measured', 'No photos from a field were tested with this model'],
+      ['The same with an earlier, related model', 'EfficientNet-B2', '75.5%, then 51.34%', 'First photos from a laboratory, then photos from fields'],
+      ['Find the leaf', 'YOLO26s', 'mAP@50: 0.667', 'Test photos that it had not seen before'],
+      ['Draw around the damage', 'YOLO26s-Seg', 'Dice: 0.669', 'Test photos that it had not seen before'],
+      ['Suggest a crop', 'Random Forest', '93.18% correct', '440 of the 2,200 examples, kept back for the test'],
+    ],
+    terms: 'mAP@50 is 1 when every leaf is found, in about the right place. Dice is 1 when the outline fits exactly.',
+
+    made: { title: 'Who made it', say: ['Mohammad Eliyas Khan and Team Innovex built the rover and the server for the Smart India Hackathon 2026, problem SIH26180.', 'The landscapes on this website are computer-made. They do not show a real field.'] },
+    field: 'See the field',
   },
 
   reading: {
