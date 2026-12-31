@@ -1,0 +1,89 @@
+/* Everything about a leaf: the words on one side, the photo on the other. On phones the photo lies between the words. */
+.leaf { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; max-width: var(--words); container-type: inline-size; }
+.leaf .title { text-wrap: pretty; }
+/* --letters: the longest word of the name. It never breaks, so it decides the size. */
+.leaf .answer-name { font-size: clamp(var(--t-lead), 100cqi / (var(--letters) * .6), var(--t-name)); line-height: .94; text-wrap: balance; }
+.leaf .lead { margin-top: var(--s5); max-width: var(--line); }
+.leaf .lead span { display: block; }
+.leaf .aside { margin-top: var(--s4); max-width: var(--line); text-wrap: balance; }
+.leaf h2 { font-size: var(--t-lead); font-weight: var(--w-strong); line-height: 1.2; margin-bottom: var(--s1); }
+.todo { margin-top: var(--s6); max-width: var(--line); font-size: var(--t-button); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s7); }
+.leaf .button.plain { background: var(--leaf-pale); padding-inline: var(--s5); }
+@media (hover: hover) and (pointer: fine) {
+  .leaf .button:is(.plain, .glassy):hover { background: var(--milk); color: var(--leaf); }
+}
+
+.photo { position: absolute; inset: 0 0 0 40%; overflow: clip; z-index: -1; }
+.photo :is(video, .frame) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; mask-image: var(--sink); }
+/* The live picture lies above the drawn glass, so here the simple shapes stand for it. */
+.stage:has(.photo [data-seen]) :is(.glass, .ground) { opacity: 0; }
+.stage:has(.photo [data-seen]) nav > .simple { visibility: visible; }
+.photo [data-seen] { opacity: 1; transition: opacity var(--press); }
+.drop { position: absolute; width: var(--drop); aspect-ratio: 1; border-radius: var(--r-drop); }
+.drop .simple { box-shadow: var(--cast); }
+.lens { width: 100%; height: 100%; }
+.drop[data-cloudy] .simple:last-child { background: var(--lens-cloud); box-shadow: none; }
+
+/* The sample leaves lie next to each other like on a table */
+.table { max-width: none; }
+.table ul { list-style: none; padding: 0; margin-top: var(--s6); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s2); }
+.table button { display: grid; gap: var(--s2); width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: start; font-size: var(--t-button); font-weight: var(--w-title); cursor: pointer; transition: scale var(--press) var(--out); min-height: var(--touch); }
+.table img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: var(--deep); }
+.table button:active { scale: .97; }
+.table button:focus-visible span { background: var(--milk); color: var(--leaf); }
+
+/* A closer look, step by step: longer pages, so everything moves together */
+.long-page { max-width: 80rem; width: 100%; margin-inline: auto; }
+.closer { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto auto 1fr; column-gap: var(--s8); container-type: normal; }
+.closer > * { grid-column: 1; }
+.closer figure { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: calc(var(--bar) + var(--s7)); align-self: start; margin: 0; display: grid; gap: var(--s4); justify-items: start; }
+.closer canvas { width: 100%; height: auto; max-height: calc(100svh - 21rem); min-height: min(18rem, 60vw); object-fit: contain; object-position: left top; }
+.closer figcaption { min-height: 2.8em; }
+.advice, .others { margin-top: var(--s6); }
+.advice h2, .others h2, .facts h2 { margin-bottom: var(--s3); }
+.advice dt, .advice dd { font-size: var(--t-body); letter-spacing: 0; line-height: var(--lh-text); white-space: normal; margin: 0; }
+.advice dt { font-weight: var(--w-strong); }
+.advice dl { display: grid; gap: var(--s4); }
+.others ul { list-style: none; padding: 0; display: grid; gap: var(--s2); }
+.others li { display: flex; justify-content: space-between; gap: var(--s4); max-width: var(--entry); }
+.others b, .facts td { font-weight: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.careful { margin-top: var(--s4); font-weight: var(--w-strong); }
+
+.steps ol { list-style: none; padding: 0; display: grid; gap: var(--s6); margin-top: var(--s6); }
+.steps li { display: grid; grid-template-columns: var(--thumb) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+.steps li > div { grid-column: 2; max-width: var(--line-title); }
+.steps img { grid-column: 1; grid-row: 1; width: 100%; }
+.steps h2 { margin-bottom: var(--s2); }
+.facts { margin-top: var(--s8); display: grid; gap: var(--s4); min-width: 0; }
+.facts table { border-collapse: collapse; }
+.facts :is(th, td) { text-align: start; padding: var(--s2) var(--s5) var(--s2) 0; font-weight: inherit; vertical-align: baseline; }
+.facts thead th { font-weight: var(--w-strong); }
+.scroll { overflow-x: auto; }
+
+/* One of a few, on the leaf green */
+.leaf .choice span { background: var(--leaf-pale); }
+.leaf .choice input:checked + span { background: var(--milk); color: var(--leaf); }
+.leaf .choice input:focus-visible + span { background: var(--milk); color: var(--leaf); box-shadow: inset 0 0 0 .25rem var(--night); }
+.leaf .choice legend { position: absolute; clip-path: inset(50%); }
+.leaf .choice { position: relative; }
+
+@media (max-width: 43.75em) {
+  main:has(> .leaf) { padding-top: var(--s5); }
+  .leaf { max-width: none; }
+  .leaf.with-photo { grid-template-rows: auto minmax(var(--photo-low), 1fr) auto; min-height: 100%; align-content: stretch; }
+  .photo { position: relative; inset: auto; margin-inline: calc(var(--edge) * -1); z-index: 0; }
+  .leaf .lead { margin-top: var(--s4); }
+  .todo { margin-top: 0; }
+  .actions { margin-top: var(--s4); gap: var(--s2); }
+  .actions .button { flex: 1 1 auto; padding-inline: var(--s4); }
+  .leaf .button.plain { min-height: var(--touch); font-size: var(--t-body); }
+  .leaf .actions:has(.closer-go) .button { min-height: var(--action); font-size: var(--t-body); padding-inline: var(--s3); gap: var(--s2); }
+  .table ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .closer { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .closer figure { grid-column: 1; grid-row: auto; position: static; margin-top: var(--s5); }
+  .closer canvas { max-height: 60svh; }
+  .steps li { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .steps li > div, .steps img { grid-column: 1; grid-row: auto; }
+  .steps img { max-width: var(--thumb); }
+}

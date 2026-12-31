@@ -2,7 +2,8 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { useEffect, useRef, useState } from 'react'
 import { cover, createEngine } from './engine.js'
-import { JOBS, MENU, PEEK, SCENES } from './jobs.js'
+import { lay, paintGround, paintLens } from './ground.js'
+import { ACTION, JOBS, LOOKS_INSIDE, MENU, PEEK, SCENES } from './jobs.js'
 import { wantsSimple, watchSpeed } from './version.js'
 
 gsap.registerPlugin(useGSAP)
@@ -25,20 +26,64 @@ if (typeof window !== 'undefined') {
 }
 const urlOf = (scene) => (matchMedia(TALL).matches ? SCENES[scene].tall : SCENES[scene].wide)
 const loadScene = async (scene) => ({ picture: await load(urlOf(scene)), at: SCENES[scene].at })
+const isReady = (scene) => scene === 'leaf' || ready.has(urlOf(scene))
 const loadPeek = async () => ({ picture: await load(PEEK.picture), at: [0.5, 0.5] })
 
 // The scene, the glass in front of it, and the movement from one place to the next.
-// place: { id, scene, job, ink }. level: water in the pane, 0 to 100.
+// place: { id, scene, job, ink, photo }. level: water in the pane, 0 to 100.
+// photo: only for the scene 'leaf': { key, picture, width, height, focus }, null for none, undefined for the leaf of the start button.
 export function Stage({ place, level = 0, children }) {
-  const stage = useRef(null), canvas = useRef(null), first = useRef(true)
+  const stage = useRef(null), canvas = useRef(null), ground = useRef(null), first = useRef(true)
   const [version, setVersion] = useState('simple')
   const now = useRef({ place, level })
   now.current = { place, level }
   // What GSAP moves. It lives outside React, because it changes with every frame.
-  const world = useRef({ g: { visible: 0, inner: 0, ripple: 0, press: 1, dpr: 2 }, base: null, within: null, engine: null, move: null }).current
+  const world = useRef({ g: { visible: 0, inner: 0, ripple: 0, press: 1, dpr: 2, action: 1 }, base: null, within: null, engine: null, move: null, scene: place.scene, look: [0, 0], blown: 1 }).current
 
   const boxOf = (one) => { const r = one.getBoundingClientRect(); return { cx: r.x + r.width / 2, cy: r.y + r.height / 2, hw: r.width / 2, hh: r.height / 2 } }
   const cornerOf = (one, box) => { const said = getComputedStyle(one).borderTopLeftRadius; return Math.min(said.endsWith('%') ? Infinity : parseFloat(said), box.hw, box.hh) }
+
+  // The person's photo in the free place of the page, and the drop on the part that matters.
+  function paint() {
+    const { photo } = now.current.place, picture = photo === undefined ? world.peek?.picture : photo?.picture
+    const spot = stage.current.querySelector('[data-photo]'), page = stage.current.getBoundingClientRect(), box = spot?.getBoundingClientRect(), drop = stage.current.querySelector('.drop')
+    const size = drop?.offsetWidth ?? 0, dpr = Math.min(devicePixelRatio, 2, 4000 / page.height)
+    const sign = [photo === undefined ? Boolean(picture) : photo?.key, now.current.place.job, page.width, page.height, box?.x, box && box.y - page.y, box?.width, box?.height, size, dpr].join()
+    if (sign === world.sign) return
+    world.sign = sign
+    world.engine?.forget(ground.current)
+    const colour = getComputedStyle(stage.current).getPropertyValue('--leaf')
+    if (!picture || !box) return paintGround(ground.current, { width: 2, height: 2, dpr: 1, colour })
+    // Whole pixels, or a thin line stays where the photo begins.
+    const x = Math.round(box.x - page.x), y = Math.round(box.y - page.y), hole = { x, y, w: Math.round(box.right - page.x) - x, h: Math.round(box.bottom - page.y) - y }
+    const wide = hole.x > 1, top = hole.y > 1, bottom = hole.y + hole.h < page.height - 1
+    const fade = [top ? Math.min(hole.h * 0.22, 96) : 0, 0, bottom ? Math.min(hole.h * 0.22, 96) : 0, wide ? hole.w * 0.34 : 0]
+    const over = wide ? stage.current.querySelector('header').offsetHeight : fade[0] * 0.4, left = fade[3] * 0.5
+    const safe = { x: hole.x + left + 12, y: hole.y + over + 8, w: hole.w - left - 24, h: Math.min(hole.h, innerHeight) - over - fade[2] * 0.4 - (wide ? 32 : 8) }
+    const seen = { width: picture.naturalWidth || picture.width, height: picture.naturalHeight || picture.height }
+    const put = lay({ photo: seen, hole, safe, focus: photo?.focus, size, reach: size / JOBS.drop.zoom })
+    paintGround(ground.current, { width: page.width, height: page.height, dpr, colour, photo: picture, place: put, hole, fade })
+    world.look = put.look
+    world.blown = put.w / seen.width
+    if (!drop) return
+    drop.style.left = `${put.drop[0] - hole.x - size / 2}px`
+    drop.style.top = `${put.drop[1] - hole.y - size / 2}px`
+    const cloudy = now.current.place.job === 'cloudy'
+    paintLens(drop.querySelector('canvas'), ground.current, { dpr, drop: put.drop, look: put.look, size, zoom: zoomOf(), cloudy })
+  }
+  // A small photo is already blown up, so the drop makes it a little less larger.
+  const zoomOf = () => { const { zoom } = JOBS[now.current.place.job] ?? { zoom: 1 }; return world.blown > 2 ? 1 + (zoom - 1) * 0.65 : zoom }
+  // Kept with its own size, because it is still seen inside the glass when the next page is already there.
+  function leaf() {
+    paint()
+    const { width, height } = stage.current.getBoundingClientRect()
+    return { picture: ground.current, leaf: true, place: () => [0, world.scene === 'leaf' ? stage.current.getBoundingClientRect().y : 0, width, Math.max(height, innerHeight)] }
+  }
+  function swap(next) {
+    if (world.base?.leaf && world.base.picture !== next.picture) world.engine?.forget(world.base.picture)
+    world.base = next
+  }
+  const bringScene = async (scene) => { if (scene !== 'leaf') return loadScene(scene); if (now.current.place.photo === undefined) world.peek ??= await loadPeek(); return leaf() }
 
   function aim() {
     const main = stage.current.querySelector('[data-glass=main]'), job = JOBS[now.current.place.job]
@@ -49,6 +94,7 @@ export function Stage({ place, level = 0, children }) {
       look.lx = x + w * PEEK.drop[0] - (box.cx + box.hw * 0.56)
       look.ly = y + h * PEEK.drop[1] - box.cy
     }
+    if (main.matches('.drop')) { [look.lx, look.ly] = world.look; rest.zoom = zoomOf() }
     return { visible: 1, ...box, r: cornerOf(main, box), ...rest, ...look, t0: tint[0], t1: tint[1], t2: tint[2], t3: tint[3], water: job === JOBS.water ? Math.max(now.current.level / 100, 0.0001) : 0 }
   }
 
@@ -58,6 +104,8 @@ export function Stage({ place, level = 0, children }) {
     const glasses = [{ ...g, hw: g.hw * g.press, hh: g.hh * g.press, tint: [g.t0, g.t1, g.t2, g.t3] }]
     const menu = stage.current.querySelector('[data-glass=menu]')
     if (menu) { const box = boxOf(menu); glasses.push({ ...box, r: cornerOf(menu, box), bevel: 22, bend: 50, frost: 4, tint: MENU[world.ink ?? now.current.place.ink] }) }
+    const action = stage.current.querySelector('[data-glass=action]')
+    if (action && g.action > 0.003) { const box = boxOf(action); glasses.push({ ...box, visible: g.action, r: cornerOf(action, box), bevel: 24, bend: 40, frost: 5, tint: ACTION }) }
     if (g.visible <= 0.003) glasses[0] = null
     engine.draw({ width: canvas.current.clientWidth, height: canvas.current.clientHeight, dpr: Math.min(devicePixelRatio, g.dpr), a: base, b: within ?? base, inner: g.inner, look: [g.lx ?? 0, g.ly ?? 0], fog: g.fog, ripple: g.ripple, time: performance.now() / 1000 % 600, glasses })
   }
@@ -68,17 +116,17 @@ export function Stage({ place, level = 0, children }) {
     world.move?.kill()
     world.move = null
     world.ink = now.current.place.ink
-    Object.assign(world.g, { visible: 0, inner: now.current.place.job === 'window' ? 1 : 0, ripple: 0, press: 1 }, aim())
+    Object.assign(world.g, { visible: 0, inner: LOOKS_INSIDE.includes(now.current.place.job) ? 1 : 0, ripple: 0, press: 1, action: 1 }, aim())
     showLevel(now.current.level / 100)
     draw()
   }
 
   async function bring() {
     const { scene, id } = now.current.place
-    const [base, peek] = await Promise.all([loadScene(scene), loadPeek(), document.fonts.ready])
+    const [base, peek] = await Promise.all([bringScene(scene), loadPeek(), document.fonts.ready])
     if (now.current.place.id !== id) return bring()
     world.peek = peek
-    world.base = base
+    swap(base)
     world.within = now.current.place.job === 'window' ? peek : base
     settle()
   }
@@ -93,6 +141,12 @@ export function Stage({ place, level = 0, children }) {
     gsap.to(g, { water, duration: 0.8, ease: 'power2.out', overwrite: true, onUpdate() { draw(); showLevel(g.water) } })
   }
 
+  // The free place for the photo can change its size while the page keeps its own.
+  function watch() {
+    world.sizes?.disconnect()
+    for (const one of [stage.current, stage.current.querySelector('[data-photo]')]) if (one) world.sizes?.observe(one)
+  }
+
   function giveUp() { world.engine?.end(); world.engine = null; world.move?.progress(1); setVersion('simple') }
 
   useEffect(() => {
@@ -103,22 +157,27 @@ export function Stage({ place, level = 0, children }) {
       stage.current.toggleAttribute('data-scrolls', document.documentElement.scrollHeight > innerHeight + 1)
       const menu = stage.current.querySelector('[data-glass=menu]')
       stage.current.toggleAttribute('data-wraps', menu.scrollHeight > 1.5 * parseFloat(getComputedStyle(menu).minHeight))
-      if (!world.base || world.move?.isActive()) return
+      if (world.move?.isActive()) return
+      if (now.current.place.scene === 'leaf') { const next = leaf(); if (world.base) world.base = world.within = next }
+      if (!world.base) return
       const goal = aim()
       if (goal) for (const one of ['cx', 'cy', 'hw', 'hh', 'r', 'lx', 'ly']) world.g[one] = goal[one]
       draw()
     }
-    const sizes = new ResizeObserver(fit)
-    sizes.observe(stage.current)
+    const sizes = world.sizes = new ResizeObserver(fit)
+    watch()
     addEventListener('scroll', fit, { passive: true })
     // A pressed button gets smaller, and the glass that it is made of with it.
     const press = () => gsap.to({}, { duration: 0.2, onUpdate: fit })
     const presses = ['pointerdown', 'pointerup', 'pointercancel']
     presses.forEach((one) => addEventListener(one, press))
     const stop = () => { gone = true; sizes.disconnect(); removeEventListener('scroll', fit); presses.forEach((one) => removeEventListener(one, press)) }
-    if (wantsSimple()) return stop
+    const resize = () => { if (world.engine) bring().catch(giveUp); else fit() }
+    addEventListener('resize', resize)
+    const plain = () => { bringScene(now.current.place.scene).catch(() => {}); return () => { stop(); removeEventListener('resize', resize) } }
+    if (wantsSimple()) return plain()
     world.engine = createEngine(canvas.current)
-    if (!world.engine) return stop
+    if (!world.engine) return plain()
     world.speed = watchSpeed()
     bring().then(() => {
       if (gone) return
@@ -127,26 +186,44 @@ export function Stage({ place, level = 0, children }) {
       later(() => Object.keys(SCENES).forEach((scene) => loadScene(scene).catch(() => {})))
     }, giveUp)
     const lost = (event) => { event.preventDefault(); giveUp() }
-    const resize = () => { if (world.engine) bring().catch(giveUp) }
     canvas.current.addEventListener('webglcontextlost', lost)
-    addEventListener('resize', resize)
     return () => { stop(); removeEventListener('resize', resize); world.engine?.end(); world.engine = null }
   }, [])
 
   useGSAP(() => {
     if (first.current) { first.current = false; return }
-    const { g, engine } = world, stageNow = stage.current, job = place.job
+    const { g, engine } = world, stageNow = stage.current, job = place.job, sameLeaf = world.scene === 'leaf' && place.scene === 'leaf'
+    world.scene = place.scene
+    if (place.scene !== 'leaf') world.sign = null
     world.move?.kill()
     gsap.killTweensOf(g)
     delete stageNow.dataset.moving
     scrollTo(0, 0)
+    watch()
     // Nobody waits for a movement: when the next picture is not here yet, the words are simply there.
-    if (!engine || !world.base || less() || byKeys || !ready.has(urlOf(place.scene))) { world.ink = place.ink; if (engine) bring().catch(giveUp); else showLevel(level / 100); return }
+    if (!engine || !world.base || less() || byKeys || !isReady(place.scene)) {
+      world.ink = place.ink
+      if (engine) bring().catch(giveUp)
+      else { showLevel(level / 100); bringScene(place.scene).catch(() => {}) }
+      return
+    }
+    // The photo stays where it is, and the drop falls on it.
+    if (sameLeaf) {
+      world.base = world.within = leaf()
+      settle()
+      const goal = aim()
+      if (!goal) return
+      world.move = gsap.timeline({ defaults: { ease: 'expo.out' }, onUpdate: draw })
+        .fromTo(g, { visible: 0, hw: goal.hw * 0.4, hh: goal.hh * 0.4, cy: goal.cy - goal.hh * 0.35 }, { visible: 1, hw: goal.hw, hh: goal.hh, cy: goal.cy, duration: 0.75 }, 0)
+        .fromTo(stageNow.querySelectorAll('[data-lead], [data-sup]'), { opacity: 0, y: 9 }, { opacity: 1, y: 0, duration: 0.45, stagger: { each: 0.05, ease: 'power1.out' }, clearProps: 'all' }, 0.05)
+      return
+    }
 
     const width = canvas.current.clientWidth, height = canvas.current.clientHeight, round = Math.hypot(width, height) * 0.62
     const lead = stageNow.querySelector('[data-lead]'), rest = [...stageNow.querySelectorAll('[data-sup]')]
     gsap.set([lead, ...rest].filter(Boolean), { opacity: 0 })
     stageNow.dataset.moving = ''
+    g.action = 0
     world.speed.rest()
     // A page without its own glass had none to open, so the glass comes out of the menu.
     if (g.visible < 0.01) Object.assign(g, boxOf(stageNow.querySelector('[data-glass=menu]')), { visible: 1, r: 30, zoom: 1, frost: 4, bend: 50, bevel: 22, drop: 0, fog: 0, t0: 1, t1: 1, t2: 1, t3: 0.5, water: 0, inner: 0, lx: 0, ly: 0 })
@@ -166,9 +243,11 @@ export function Stage({ place, level = 0, children }) {
     move.call(() => { world.within = next }, null, open).to(g, { inner: 1, lx: 0, ly: 0, duration: 0.24, ease: 'none' }, open + 0.001)
     // the glass opens until it is the whole page,
     move.to(g, { cx: width / 2, cy: height / 2, hw: round, hh: round, r: round, zoom: 1, drop: 0, frost: 0, fog: 0, water: 0, t3: 0, bend: 60, bevel: 90, duration: 0.62, ease: 'power3.in' }, open)
-    move.addLabel('there').call(() => { world.base = next; world.within = job === 'window' ? world.peek : next; world.ink = place.ink; g.inner = 0; delete stageNow.dataset.moving }, null, 'there')
+    move.addLabel('there').call(() => { swap(next); world.within = job === 'window' ? world.peek : next; world.ink = place.ink; g.inner = job === 'window' ? 0 : 1; delete stageNow.dataset.moving }, null, 'there')
     // and gathers again as the thing that this place needs.
+    if (place.scene === 'leaf') paint()
     const goal = aim()
+    move.to(g, { action: 1, duration: 0.4 }, 'there+=0.25')
     if (goal) {
       move.to(g, { ...goal, water: goal.water ? 0.0001 : 0, duration: 0.78, ease: 'expo.out' }, 'there+=0.001')
       if (job === 'window') move.to(g, { inner: 1, duration: 0.5 }, 'there+=0.12')
@@ -177,20 +256,22 @@ export function Stage({ place, level = 0, children }) {
     if (lead) move.fromTo(lead, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, clearProps: 'all' }, 'there+=0.1')
     rest.forEach((one, i) => move.fromTo(one, { opacity: 0, y: 9 }, { opacity: 1, y: 0, duration: 0.45, clearProps: 'all' }, `there+=${0.18 + 0.15 * (1 - 0.6 ** i)}`))
 
-    loadScene(place.scene).then((scene) => { if (world.move === move) { next = scene; move.play() } }, giveUp)
+    bringScene(place.scene).then((scene) => { if (world.move === move) { next = scene; move.play() } }, giveUp)
   }, { dependencies: [place.id], scope: stage })
 
   // A new reading while the page is open. During a movement the end of it looks after this.
   useGSAP(() => { if (!world.move?.isActive()) follow() }, { dependencies: [level], scope: stage })
 
-  const { wide, tall, at } = SCENES[place.scene]
+  const scene = SCENES[place.scene]
   return (
-    <div className="stage" ref={stage} data-ink={place.ink} data-version={version}>
-      <picture key={place.scene}>
-        <source media={TALL} srcSet={tall} />
-        <img className="scene" src={wide} alt="" fetchPriority="high" style={{ objectPosition: `${at[0] * 100}% ${at[1] * 100}%` }} />
-      </picture>
-      <canvas ref={canvas} aria-hidden="true" />
+    <div className="stage" ref={stage} data-scene={place.scene} data-ink={place.ink} data-version={version}>
+      {scene ? (
+        <picture key={place.scene}>
+          <source media={TALL} srcSet={scene.tall} />
+          <img className="scene" src={scene.wide} alt="" fetchPriority="high" style={{ objectPosition: `${scene.at[0] * 100}% ${scene.at[1] * 100}%` }} />
+        </picture>
+      ) : <canvas key="leaf" className="ground" ref={ground} aria-hidden="true" />}
+      <canvas className="glass" ref={canvas} aria-hidden="true" />
       {children}
     </div>
   )

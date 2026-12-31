@@ -37,5 +37,5 @@ export function FieldView({ state, reading, advice, now }) {
     ]
   }
   const wetButton = waterOf(reading) >= 25
-  return <Pane write={write} action={<Button camera href={to('start')} kind={wetButton ? 'solid' : 'dark'}>{field.go}</Button>} />
+  return <Pane write={write} action={<Button camera href={to('leaf')} kind={wetButton ? 'solid' : 'dark'}>{field.go}</Button>} />
 }

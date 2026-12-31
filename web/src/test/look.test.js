@@ -10,6 +10,11 @@ const ALLOWED = [
   ['shadow', 'styles/parts.css', 'nav > .simple', 'The simple glass: the menu'],
   ['shadow', 'styles/parts.css', '.pane > .simple.air', 'The simple glass: the pane above the water'],
   ['shadow', 'styles/parts.css', '.pane > .simple.wet', 'The simple glass: the pane below the water'],
+  ['round shape', 'styles/tokens.css', '--r-drop', 'A drop of water is round'],
+  ['gradient', 'styles/leaf.css', '.photo :is(video', 'The same: --sink'],
+  ['shadow', 'styles/leaf.css', '.drop .simple', 'The simple glass: the drop'],
+  ['gradient', 'styles/tokens.css', '--sink', 'The live picture sinks into the dark next to the words, like the photo that ground.js paints'],
+  ['loose text size', 'styles/leaf.css', '.answer-name', 'The longest word of an illness decides how large its name can be'],
   ['gradient', 'styles/parts.css', '.button.window .simple', 'One even colour over the leaf in the button, no change of colour'],
 ]
 
@@ -91,7 +96,7 @@ describe('nothing generic', () => {
   it('has no exception that nothing needs any more', () => expect(ALLOWED.filter((line) => !all.some(covers(line)))).toEqual([]))
   it('uses no token that is not written down', () => {
     const used = sheets.flatMap(([, css]) => [...css.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name))
-    expect(used.filter((name) => !tokens.has(name) && name !== '--level')).toEqual([]) // --level comes from the reading
+    expect(used.filter((name) => !tokens.has(name) && !['--level', '--letters'].includes(name))).toEqual([]) // these two come from the reading and from the name of the illness
   })
 })
 

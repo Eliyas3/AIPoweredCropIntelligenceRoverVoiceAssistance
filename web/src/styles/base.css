@@ -13,10 +13,13 @@ h1, .title { font-size: var(--t-title); font-weight: var(--w-title); letter-spac
 .stage { min-height: 100svh; display: grid; grid-template: auto 1fr / minmax(0, 1fr); color: var(--night); }
 .stage[data-ink=milk] { color: var(--milk); }
 .stage[data-moving] main { pointer-events: none; }
-.scene, canvas { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; }
+.stage { position: relative; }
+.scene, .glass { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; }
+.ground { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+html:has([data-scene=leaf]) { background: var(--leaf); }
 .scene { object-fit: cover; }
-canvas { transition: opacity var(--press); }
-.stage[data-version=simple] canvas { opacity: 0; }
+.glass { transition: opacity var(--press); }
+.stage[data-version=simple] .glass { opacity: 0; }
 .stage[data-version=full] .simple { visibility: hidden; }
 
 header { grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr); align-items: center; padding: var(--s5) var(--edge) 0; position: sticky; top: 0; z-index: 1; pointer-events: none; }
@@ -33,6 +36,7 @@ nav a[aria-current] b { -webkit-text-stroke: .032em; }
 .stage[data-wraps] header { position: static; }
 /* When words slide under the menu, it is a solid shape. */
 .stage[data-scrolls] nav { background: var(--milk); color: var(--night); }
+.stage[data-scrolls][data-ink=milk] nav { background: var(--deep); color: var(--milk); }
 
 main { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--s7) var(--edge) var(--s6); min-width: 0; }
 
@@ -60,3 +64,4 @@ main { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); paddin
   nav a:hover b { -webkit-text-stroke: .032em; }
 }
 nav a:focus-visible b, .name:focus-visible { background: var(--night); color: var(--milk); }
+.stage[data-ink=milk] :is(nav a:focus-visible b, .name:focus-visible) { background: var(--milk); color: var(--night); }

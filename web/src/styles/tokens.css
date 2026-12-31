@@ -9,6 +9,8 @@
   --night: #1d2340;
   --milk: #ffffff;
   --leaf: #0d3a2c;
+  --deep: #082519; /* a shape on the leaf green */
+  --leaf-pale: #1b5340; /* what can be pressed on the leaf green */
   --water: #0b3f4c;
   --mist: #eef2f6;
   --mist-deep: #d9e1ea;
@@ -17,6 +19,7 @@
 
   /* type */
   --font: Host, Anek, system-ui, sans-serif;
+  --t-name: clamp(2.75rem, min(8vw, 15svh), 7.25rem);
   --t-huge: clamp(4rem, min(11vw, 21svh), 9.875rem);
   --t-title: clamp(2.5rem, 4.7vw, 4.125rem);
   --t-number: clamp(2.875rem, 4.3vw, 3.875rem);
@@ -49,18 +52,28 @@
   --line-title: 44rem;
   --entry: 20rem;
   --column: 5.25rem;
+  --words: 38%; /* on wide screens, next to the photo */
+  --photo-low: 14rem;
+  --drop: clamp(13rem, min(30vw, 52svh), 30rem);
+  --thumb: 13rem;
 
   /* the simple glass: as strong as it must be for the words, because it cannot blur */
   --air-tint: rgb(255 255 255 / .84);
   --water-tint: rgb(8 48 59 / .9);
   --menu-tint: rgb(255 255 255 / .82);
   --window-tint: rgb(5 36 13 / .64);
+  --action-tint: rgb(20 84 52 / .92);
+  --lens-cloud: rgb(200 218 214 / .42);
   --cast: 0 .5rem 1.75rem rgb(20 32 40 / .2);
 
   /* corners */
   --r-pane: clamp(2.75rem, 4vw, 3.5rem);
   --r-field: 1rem;
   --r-pill: 100vmax;
+  --r-drop: 50%;
+
+  /* the live picture sinks into the dark like the photo that ground.js paints */
+  --sink: linear-gradient(to right, transparent, black 34%);
 
   /* motion */
   --press: 160ms;
@@ -71,5 +84,5 @@
 :lang(hi), :lang(pa) { --tight: 0em; --lh-title: 1.18; --lh-text: 1.55; }
 
 @media (max-width: 43.75em) {
-  :root { --t-huge: 20.5vw; --t-deep: min(4rem, 24vw); --t-number: clamp(2.125rem, 10.2vw, 3.875rem); --t-unit: clamp(1.0625rem, 5vw, 1.75rem); --pane-high: min(36.75rem, 100svh - 8rem); --window-high: 8.25rem; --bar: 4rem; }
+  :root { --sink: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent); --t-name: clamp(2.75rem, 16.9vw, 4.25rem); --drop: clamp(8rem, min(56vw, 27svh), 14rem); --t-huge: 20.5vw; --t-deep: min(4rem, 24vw); --t-number: clamp(2.125rem, 10.2vw, 3.875rem); --t-unit: clamp(1.0625rem, 5vw, 1.75rem); --pane-high: min(36.75rem, 100svh - 8rem); --window-high: 8.25rem; --bar: 4rem; }
 }

@@ -1,8 +1,14 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef } from 'react'
 import { useField } from './api/useField.js'
 import { Stage } from './glass/Stage.jsx'
+import { spotToShow } from './leaf/answer.js'
+import { stop, useCheck } from './leaf/check.js'
+import { AnswerView } from './pages/Answer.jsx'
+import { CloserView } from './pages/Closer.jsx'
 import { FieldView, waterOf } from './pages/Field.jsx'
+import { Samples, TakePhoto } from './pages/Leaf.jsx'
 import { Start } from './pages/Start.jsx'
+import { StepsView } from './pages/Steps.jsx'
 import { Button } from './parts/Button.jsx'
 import { Menu } from './parts/Menu.jsx'
 import { Notice } from './parts/Notice.jsx'
@@ -12,33 +18,55 @@ import { words } from './words.js'
 // Every shared part in every state. Only while developing, never in the build.
 const Parts = import.meta.env.DEV ? lazy(() => import('./pages/Parts.jsx')) : null
 
-const START = { scene: 'start', job: 'window', ink: 'night' }
+const START = { scene: 'start', job: 'window', ink: 'night' }, LEAF = { scene: 'leaf', ink: 'milk' }
 const PLACES = {
   start: { id: 'start', ...START },
   field: { id: 'field', scene: 'field', job: 'water', ink: 'night' },
 }
 
+// Which place of the glass belongs to a page about a leaf.
+function leafPlace(step, { stage, photo, answer }) {
+  if (step === 'answer') {
+    const job = stage !== 'answer' ? undefined : answer.kind === 'unsure' ? 'cloudy' : 'drop'
+    return { id: `leaf/answer/${stage}`, ...LEAF, job, photo: photo && { ...photo, focus: spotToShow(answer, photo) } }
+  }
+  return { id: `leaf/${step}`, ...LEAF, photo: step === 'take' ? undefined : null }
+}
+
 export function App() {
-  const { page } = useAddress(), field = useField(page === 'field'), before = useRef(page)
+  const { page, rest } = useAddress(), field = useField(page === 'field'), check = useCheck()
+  // Without an answer there is nothing to look at more closely.
+  const wanted = rest[0] ?? 'take', step = page !== 'leaf' ? null : ['closer', 'steps'].includes(wanted) && check.stage !== 'answer' ? 'answer' : wanted
+  const { stage, photo, answer } = check
+  const place = useMemo(() => (step ? leafPlace(step, { stage, photo, answer }) : PLACES[page] ?? { id: page, ...START }), [page, step, stage, photo, answer])
+  const before = useRef(place.id)
 
   useEffect(() => {
     const title = words.menu[page]
     document.title = title ? `${title}, ${words.name}` : words.name
-    if (before.current === page) return
-    before.current = page
+    if (before.current === place.id) return
+    before.current = place.id
     document.querySelector('[data-lead]')?.focus({ preventScroll: true }) // so that screen readers read the new page
-  }, [page])
+  }, [page, place.id])
+
+  // Who goes away does not wait for the answer any more.
+  useEffect(() => { if (step !== 'answer' && check.stage !== 'answer' && check.stage !== 'none') stop() }, [step])
 
   if (Parts && page === 'parts') return <Suspense><Parts /></Suspense>
 
   const notice = words[page === 'lost' ? 'lost' : 'soon']
   return (
-    <Stage place={PLACES[page] ?? { id: page, ...START }} level={page === 'field' ? waterOf(field.reading) : 0}>
+    <Stage place={place} level={page === 'field' ? waterOf(field.reading) : 0}>
       <Menu page={page} />
-      <main key={page}>
+      <main key={place.id}>
         {page === 'start' && <Start />}
         {page === 'field' && <FieldView {...field} />}
-        {!PLACES[page] && <Notice {...notice} action={<Button kind="dark" href={to('start')}>{notice.go}</Button>} />}
+        {step === 'take' && <TakePhoto />}
+        {step === 'samples' && <Samples />}
+        {step === 'answer' && <AnswerView {...check} />}
+        {step === 'closer' && <CloserView {...check} />}
+        {step === 'steps' && <StepsView {...check} />}
+        {!PLACES[page] && !step && <Notice {...notice} action={<Button kind="dark" href={to('start')}>{notice.go}</Button>} />}
       </main>
     </Stage>
   )

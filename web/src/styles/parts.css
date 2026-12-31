@@ -1,6 +1,7 @@
 /* The shared parts. Each one has all of its states here. */
 .simple { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
 nav > .simple { background: var(--menu-tint); box-shadow: var(--cast); }
+.stage[data-ink=milk] nav > .simple { background: var(--deep); }
 
 /* Button */
 .button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--s3); min-height: var(--action); padding: var(--s3) var(--s6); border: 0; border-radius: var(--r-pill); font-size: var(--t-button); font-weight: var(--w-strong); line-height: 1.2; text-align: start; cursor: pointer; touch-action: manipulation; user-select: none; transition: scale var(--press) var(--out); }
@@ -9,6 +10,8 @@ nav > .simple { background: var(--menu-tint); box-shadow: var(--cast); }
 .button.solid { background: var(--milk); color: var(--leaf); }
 .button.dark { background: var(--night); color: var(--milk); }
 .button.plain { background: none; padding-inline: var(--s4); }
+.button.glassy { color: var(--milk); }
+.button.glassy .simple { background: var(--action-tint); }
 .button.window { width: min(100%, var(--window-wide)); min-height: var(--window-high); padding-inline: var(--s7); justify-content: flex-start; gap: var(--s4); font-size: var(--t-lead); color: var(--milk); }
 .button.window span { font-size: 1.2em; }
 .button.window .simple { background: linear-gradient(var(--window-tint), var(--window-tint)), url(../scenes/peek.webp) 30% 58% / 190% auto; }
@@ -21,6 +24,7 @@ nav > .simple { background: var(--menu-tint); box-shadow: var(--cast); }
 .button.solid:focus-visible, .button.plain:focus-visible { background: var(--night); color: var(--milk); }
 .button.dark:focus-visible, .button.window:focus-visible { background: var(--milk); color: var(--night); }
 .button.window:focus-visible .simple { visibility: hidden; }
+.stage[data-ink=milk] .button:is(.plain, .glassy):focus-visible { background: var(--milk); color: var(--leaf); }
 .button:disabled { background: var(--mist-deep); color: var(--quiet); cursor: not-allowed; scale: none; }
 .button[aria-busy] { cursor: progress; scale: none; }
 
@@ -88,7 +92,7 @@ dd.missing { font-size: var(--t-body); letter-spacing: 0; line-height: 1.2; whit
   .pane .button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .button, canvas { transition: none; }
+  .button, .glass { transition: none; }
 }
 @media (forced-colors: active) {
   .button, nav, .pane, .entry, .choice span { border: 1px solid; }
