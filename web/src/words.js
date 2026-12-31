@@ -29,7 +29,28 @@ export const words = {
     phone: 'Take a photo',
     file: 'Choose a photo',
     sample: 'Sample leaves',
+    rover: 'Rover camera',
     retry: 'Try the camera again',
+  },
+  // The cameras of the rover
+  rover: {
+    title: {
+      asking: 'Looking for the rover’s camera', server: 'We cannot reach the server', offline: 'The rover’s camera is not connected', connecting: 'The rover’s camera is connecting',
+      reconnecting: 'The rover’s camera lost its connection', camera_error: 'The rover’s camera has a fault', waiting: 'The camera is there, but sends no picture yet', online: 'This is what the rover sees',
+      old: (seconds) => `This picture is ${many(seconds, 'second', 'seconds')} old`,
+      failed: 'The rover could not take the photo',
+    },
+    say: {
+      asking: 'This takes a few seconds.', server: 'Check your internet connection. This page tries again by itself.', offline: 'Switch on the rover and its camera. This page finds it by itself.', connecting: 'This takes a few seconds.',
+      reconnecting: 'It tries again by itself.', camera_error: 'The rover is there, but its camera gives no picture. Check that the cable of the camera sits tightly.', waiting: 'You can take a photo anyway.', online: 'Bring it close, so that one leaf fills the picture.',
+      old: 'The pictures come slowly. A photo shows what is there now.',
+      gone: 'The camera is not there any more. Look at the rover, then try again.', slow: 'The camera did not answer in time. Try again.', failed: 'Something went wrong. Try again.',
+    },
+    where: 'The photo goes to our server. It may also send a small copy to Groq, an outside AI service, to see if it shows a leaf.',
+    which: 'Camera', kinds: { rpi: 'Main camera', esp32: 'Small camera' },
+    take: 'Check this leaf', taking: 'The rover takes a photo', phone: 'Use my phone',
+    refused: 'Take it again, or use the camera of your phone.',
+    wait: 'Do not treat it yet. Take a new photo with your phone, about 15 cm from the leaf.',
   },
   samples: { leaf: (crop) => `${crop} leaf`, title: 'Choose a leaf', say: 'These leaves are samples. They are not from your field.', none: { title: 'The sample leaves are not there', say: 'The server did not send them. You can still take a photo.', go: 'Take a photo' } },
 
@@ -150,6 +171,60 @@ export const words = {
     offline: { title: 'We cannot reach the rover’s server', say: 'Check your internet connection. This page tries again by itself.' },
     asking: { title: 'Asking the rover' },
     go: 'Check a leaf',
+    closer: 'Look closer',
+    back: 'Back to the field',
+  },
+
+  // One step deeper: why, what each number means, the weather, and the past
+  deeper: {
+    title: 'What the rover measured',
+    why: {
+      flood: (n) => `Water stands at ${n}% of what the rover can measure. Clear the ditches, so that the roots do not rot.`,
+      full: () => 'The soil is full of water and it rains. Clear the ditches, so that no water stays at the roots.',
+      rain: () => 'It is raining, so the field gets water by itself.',
+      deep: (n) => `The soil has only ${n}% water. Give plenty, so that it reaches the deep roots.`,
+      dry: (n) => `The soil has only ${n}% water. At least 30% would be safe. Water in the morning or in the evening.`,
+      soon: (n) => `The soil has ${n}% water. That is enough, but not by much. Look again in 6 to 12 hours.`,
+      hold: (n) => `The soil is almost full, with ${n}% water. Wait until some of it is gone.`,
+      good: (n) => `The soil has ${n}% water. Between 45 and 80% is good.`,
+      sent: (sentence) => sentence,
+    },
+    means: 'What the numbers mean',
+    then: 'The numbers from that time',
+    soil: { enough: 'Enough water for the roots', little: 'A little dry for the roots', dry: 'Dry for the roots', veryDry: 'Very dry for the roots' },
+    air: { fine: 'No heat problem for the plants', warm: 'Warm, so the plants need more water', hot: 'Too hot, leaves may wilt', danger: 'Dangerous heat for the plants' },
+    feels: (n) => `Because it is damp, it feels like ${n}\u00a0°C.`,
+    damp: { high: 'Very damp, and fungus likes that', middle: 'Neither very damp nor very dry', low: 'Dry air, and some mites like that' },
+    water: { much: 'A lot of water stands in the field', some: 'Water stands in the field', little: 'Only a little water stands in the field', none: 'No standing water was measured' },
+    noWater: 'This can also mean that there is no sensor.',
+    rain: { yes: 'It rains on the rover', no: 'It does not rain on the rover', missing: 'Rain was not measured' },
+    place: { known: 'The rover knows where it is', missing: 'The rover does not know where it is' },
+    noPlace: 'It needs the open sky above it.',
+    position: 'Position', wet: 'Rain',
+    missing: (name) => `${name} was not measured`,
+
+    show: 'Show the past of', short: { water: 'Water', soil: 'Soil', temperature: 'Air', humidity: 'Damp' },
+    past: {
+      same: (name, now, ago) => `${name}: ${now} now. In the last ${ago} it hardly changed.`,
+      other: (name, now, then, ago) => `${name}: ${now} now. It was ${then} ${ago} ago.`,
+      sameOld: (name, now, ago) => `${name}: ${now} was the last value. In the ${ago} before that it hardly changed.`,
+      otherOld: (name, now, then, ago) => `${name}: ${now} was the last value. It was ${then} ${ago} earlier.`,
+      few: 'The rover has not measured often enough yet to show how this changes.',
+      none: 'This was not measured.',
+      now: 'Now',
+      picture: (name) => `${name} over time`,
+      top: (value) => `Top: ${value}`,
+    },
+    all: 'All numbers as a table', time: 'Time',
+
+    weather: 'What this weather can bring',
+    only: 'This is only about the weather. It does not mean that your plants are ill.',
+    calm: 'The weather fits none of the problems that we know.',
+    tooOld: 'The reading is too old to say something about the weather now.',
+    todo: 'What to do', less: 'Show less',
+    helps: 'What helps', treatment: 'Treatment, in the words of the server',
+    because: (weather) => `We say this because of the weather: ${weather}.`,
+    latin: (name) => `Experts call it ${name}.`,
   },
 
   reading: {
@@ -163,13 +238,13 @@ export const words = {
   },
 
   // How old a reading is. Below 35 seconds it counts as now.
-  age(seconds) {
-    if (seconds < 2) return 'Your field, just\u00a0now'
-    if (seconds < 60) return `Your field, ${many(seconds, 'second', 'seconds')} ago`
+  age: (seconds) => `Your field, ${words.ago(seconds)}`,
+  ago: (seconds) => (seconds < 2 ? 'just\u00a0now' : `${words.span(seconds)} ago`),
+  span(seconds) {
+    if (seconds < 60) return many(seconds, 'second', 'seconds')
     const minutes = Math.floor(seconds / 60), hours = Math.floor(minutes / 60), days = Math.floor(hours / 24)
-    if (minutes < 60) return `Your field, ${many(minutes, 'minute', 'minutes')} ago`
-    if (hours < 24) return `Your field, ${many(hours, 'hour', 'hours')} ago`
-    if (days > 30) return 'Your field, more than 30\u00a0days ago'
-    return `Your field, ${many(days, 'day', 'days')} ago`
+    if (minutes < 60) return many(minutes, 'minute', 'minutes')
+    if (hours < 24) return many(hours, 'hour', 'hours')
+    return days > 30 ? 'more than 30\u00a0days' : many(days, 'day', 'days')
   },
 }

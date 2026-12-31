@@ -23,6 +23,10 @@ describe('the reason for the watering advice', () => {
     const said = readFileSync(file, 'utf8').split('def generate_irrigation_advisory')[1].match(/rationale=/g)
     expect(said).toHaveLength(7)
   })
+  it('uses the measured number, also when the sentence has another one', () => {
+    const both = readAdvice(observation('Water level probe detects standing water at 10.0% depth.', { sensor_telemetry: { water_level_pct: 78, soil_moisture_pct: 88 } }))
+    expect(both.why).toEqual(['flood', 78])
+  })
   it('does not speak of standing water when only the soil is full', () => {
     const wet = (water_level_pct) => observation('', { environmental_risk: { flood_risk_level: 'WARNING' }, irrigation_advisory: { recommendation: 'EXCESSIVE_WATER_RISK' }, sensor_telemetry: { water_level_pct } })
     expect(readAdvice(wet(0)).say).toBe('wet')

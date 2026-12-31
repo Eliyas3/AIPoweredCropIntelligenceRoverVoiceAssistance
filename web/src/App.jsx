@@ -6,8 +6,10 @@ import { stop, useCheck } from './leaf/check.js'
 import { AnswerView } from './pages/Answer.jsx'
 import { CloserView } from './pages/Closer.jsx'
 import { FieldView, waterOf } from './pages/Field.jsx'
+import { FieldCloser } from './pages/FieldCloser.jsx'
 import { Samples, TakePhoto } from './pages/Leaf.jsx'
 import { Start } from './pages/Start.jsx'
+import { RoverCamera } from './pages/Rover.jsx'
 import { StepsView } from './pages/Steps.jsx'
 import { Button } from './parts/Button.jsx'
 import { Menu } from './parts/Menu.jsx'
@@ -22,6 +24,7 @@ const START = { scene: 'start', job: 'window', ink: 'night' }, LEAF = { scene: '
 const PLACES = {
   start: { id: 'start', ...START },
   field: { id: 'field', scene: 'field', job: 'water', ink: 'night' },
+  closer: { id: 'field/closer', scene: 'field', job: 'water', ink: 'night' },
 }
 
 // Which place of the glass belongs to a page about a leaf.
@@ -30,15 +33,15 @@ function leafPlace(step, { stage, photo, answer }) {
     const job = stage !== 'answer' ? undefined : answer.kind === 'unsure' ? 'cloudy' : 'drop'
     return { id: `leaf/answer/${stage}`, ...LEAF, job, photo: photo && { ...photo, focus: spotToShow(answer, photo) } }
   }
-  return { id: `leaf/${step}`, ...LEAF, photo: step === 'take' ? undefined : null }
+  return { id: `leaf/${step}`, ...LEAF, photo: ['take', 'rover'].includes(step) ? undefined : null }
 }
 
 export function App() {
-  const { page, rest } = useAddress(), field = useField(page === 'field'), check = useCheck()
+  const { page, rest } = useAddress(), closer = page === 'field' && rest[0] === 'closer', field = useField(page === 'field', closer), check = useCheck()
   // Without an answer there is nothing to look at more closely.
   const wanted = rest[0] ?? 'take', step = page !== 'leaf' ? null : ['closer', 'steps'].includes(wanted) && check.stage !== 'answer' ? 'answer' : wanted
-  const { stage, photo, answer } = check
-  const place = useMemo(() => (step ? leafPlace(step, { stage, photo, answer }) : PLACES[page] ?? { id: page, ...START }), [page, step, stage, photo, answer])
+  const { stage, photo, answer } = check, deep = closer && Boolean(field.reading)
+  const place = useMemo(() => (step ? leafPlace(step, { stage, photo, answer }) : PLACES[deep ? 'closer' : page] ?? { id: page, ...START }), [page, deep, step, stage, photo, answer])
   const before = useRef(place.id)
 
   useEffect(() => {
@@ -56,12 +59,13 @@ export function App() {
 
   const notice = words[page === 'lost' ? 'lost' : 'soon']
   return (
-    <Stage place={place} level={page === 'field' ? waterOf(field.reading) : 0}>
+    <Stage place={place} level={page === 'field' && !deep ? waterOf(field.reading) : 0}>
       <Menu page={page} />
       <main key={place.id}>
         {page === 'start' && <Start />}
-        {page === 'field' && <FieldView {...field} />}
+        {page === 'field' && (deep ? <FieldCloser {...field} /> : <FieldView {...field} />)}
         {step === 'take' && <TakePhoto />}
+        {step === 'rover' && <RoverCamera />}
         {step === 'samples' && <Samples />}
         {step === 'answer' && <AnswerView {...check} />}
         {step === 'closer' && <CloserView {...check} />}

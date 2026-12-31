@@ -36,11 +36,15 @@ const WHY = [
   [/^Soil is near maximum saturation at ([\d.]+)%/, 'hold'],
   [/^Soil moisture \(([\d.]+)%\) is in the optimal/, 'good'],
 ]
-function readWhy(sent) {
+// standing, soil: the measured values. Without them the numbers in the sentence count.
+function readWhy(sent, standing, soil) {
   if (typeof sent !== 'string' || !sent.trim()) return null
   for (const [sentence, key] of WHY) {
     const [found, amount] = sent.match(sentence) ?? []
-    if (found) return key === 'flood' && Number(amount) < STANDING ? ['full', Number(amount)] : [key, amount === undefined ? null : Number(amount)]
+    if (!found) continue
+    if (key === 'rain') return [key, null]
+    const value = (key === 'flood' ? standing : soil) ?? Number(amount)
+    return [key === 'flood' && value < STANDING ? 'full' : key, value]
   }
   return ['sent', sent.trim()]
 }
@@ -60,7 +64,7 @@ export function readAdvice(sent) {
   return {
     say,
     now: say === 'dry' && (urgency === 'IMMEDIATE' || urgency === 'HIGH'),
-    why: readWhy(sent.irrigation_advisory?.rationale),
+    why: readWhy(sent.irrigation_advisory?.rationale, standing, number(sent.sensor_telemetry?.soil_moisture_pct)),
     heat: HEAT[sent.environmental_risk?.heat_risk_level] ?? null,
     feels: number(sent.environmental_risk?.heat_stress_index),
     soil: SOIL[sent.environmental_risk?.water_stress_level] ?? null,

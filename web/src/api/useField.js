@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { poll } from './poll.js'
-import { readAdvice, readReading } from './readings.js'
+import { readAdvice, readHistory, readReading } from './readings.js'
 import { ask } from './request.js'
+import { readAlerts } from './weather.js'
 
-let last = { state: 'asking', reading: null, advice: null } // kept when the person goes to another page and comes back
+let last = { state: 'asking', reading: null, advice: null, alerts: [], past: null } // kept when the person goes to another page and comes back
 
 // state: asking, none (the rover has not measured yet), offline (the server is away), ok
-// active: only the page that shows it asks for it
-export function useField(active) {
+// active: only the page that shows it asks for it. deeper: the past too
+export function useField(active, deeper) {
   const [field, setField] = useState(last)
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
@@ -16,17 +17,21 @@ export function useField(active) {
     const one = poll({
       every: 10000,
       async ask(signal) {
-        const reading = readReading(await ask('/latest', { signal }))
-        if (!reading) return { state: 'none', reading: null, advice: null }
-        if (reading.at === last.reading?.at && last.advice) return { state: 'ok', reading, advice: last.advice }
-        const advice = await ask('/api/v1/iot/observation/latest', { signal }).then(readAdvice, (problem) => { if (problem.kind === 'stopped') throw problem; return null })
-        return { state: 'ok', reading, advice }
+        const sent = await ask('/latest', { signal }), reading = readReading(sent)
+        if (!reading) return { state: 'none', reading: null, advice: null, alerts: [], past: null }
+        // What is missing is left out. Only the reading itself must be there.
+        const also = (path, read) => ask(path, { signal }).then(read, (problem) => { if (problem.kind === 'stopped') throw problem; return null })
+        const known = reading.at === last.reading?.at && last.advice, [advice, past] = await Promise.all([
+          known || also('/api/v1/iot/observation/latest', readAdvice),
+          !deeper || last.past?.at === reading.at ? last.past : also('/history?limit=50', (list) => ({ at: reading.at, list: readHistory(list) })),
+        ])
+        return { state: 'ok', reading, advice, alerts: readAlerts(sent.disease_alerts), past: past ?? last.past }
       },
       onAnswer: show,
       onProblem: () => show({ ...last, state: 'offline' }),
     })
     const clock = setInterval(() => { if (!document.hidden) setNow(Date.now()) }, 1000)
     return () => { one.end(); clearInterval(clock) }
-  }, [active])
+  }, [active, deeper])
   return { ...field, now }
 }

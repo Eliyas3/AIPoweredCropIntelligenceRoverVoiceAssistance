@@ -1,0 +1,59 @@
+/* The field, one step deeper: the pane shows the past, and below it stands solid ground for longer text. */
+.deeper { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s7); }
+.pane.past { grid-template: auto auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s7); color: var(--night); min-height: 0; }
+.past > .told { position: relative; padding: var(--s6) 0 var(--s6) var(--pane-in); display: grid; gap: var(--s4); align-content: start; }
+.past .title, .past .lead { margin: 0; grid-row: auto; }
+.past > .shown { position: relative; padding: var(--s6) var(--pane-in) var(--s6) 0; display: grid; gap: var(--s4); align-content: end; font-size: var(--t-button); }
+.past .choice legend { margin-bottom: var(--s2); }
+.past .choice span { background: var(--milk); }
+.past .choice input:checked + span { background: var(--night); color: var(--milk); }
+
+/* The water stands on the ground, as high as it was measured */
+.surface { position: relative; grid-column: 1 / -1; }
+.field-of-view { position: relative; height: var(--past-high); touch-action: pan-y; }
+.surface svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.surface .body { fill: var(--water-tint); }
+.surface .skin { fill: none; stroke: var(--milk); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.look { position: absolute; inset-block: 0; width: 4px; margin-inline-start: -2px; background: var(--milk); border-inline: 1px solid var(--night); }
+.read { position: absolute; inset-block-start: 0; left: var(--x); padding: var(--s1) var(--s3); background: var(--night); color: var(--milk); white-space: nowrap; pointer-events: none; }
+.read[data-right] { left: auto; right: calc(100% - var(--x)); }
+.bed { display: flex; justify-content: space-between; gap: var(--s4); min-height: var(--bar); padding: var(--s3) var(--pane-in) var(--s4); background: var(--night); color: var(--milk); border-radius: 0 0 var(--r-pane) var(--r-pane); }
+
+.land { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7) var(--s8); margin-inline: calc(var(--edge) * -1); padding: var(--s7) max(var(--edge), 50% - var(--pane-wide) / 2) var(--s8); background: var(--mist); }
+.land h2 { font-size: var(--t-number); font-weight: var(--w-title); letter-spacing: var(--tight); line-height: 1; margin-bottom: var(--s5); text-wrap: balance; }
+.land > .numbers, .land > .actions { grid-column: 1 / -1; margin: 0; }
+.means ul { list-style: none; padding: 0; display: grid; gap: var(--s5); }
+.means li { display: grid; gap: var(--s1); }
+.means b, .weather h3 { font-size: var(--t-lead); font-weight: var(--w-strong); line-height: 1.2; }
+.weather, .weather details { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.weather h4 { font-size: var(--t-body); font-weight: var(--w-strong); margin-top: var(--s4); }
+.weather details { margin-top: var(--s6); }
+.land summary { display: grid; justify-items: start; gap: var(--s1); list-style: none; cursor: pointer; }
+.land summary::-webkit-details-marker { display: none; }
+.land .button.plain { background: var(--mist-deep); }
+.land summary .button { min-height: var(--touch); padding: var(--s2) var(--s5); font-size: var(--t-body); margin-top: var(--s2); }
+.land summary:focus-visible .button { background: var(--night); color: var(--milk); }
+details[open] > summary .more, details:not([open]) > summary .less { display: none; }
+.numbers table { margin-top: var(--s5); border-collapse: collapse; }
+.numbers :is(th, td) { text-align: start; vertical-align: baseline; padding: var(--s1) var(--s5) var(--s1) 0; font-weight: inherit; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.numbers thead th { font-weight: var(--w-strong); }
+
+/* The quiet button in the pane */
+.pane .action { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.button.on-air { background: var(--milk); padding-inline: var(--s5); }
+.button.on-water { background: var(--water-pale); color: var(--milk); padding-inline: var(--s5); }
+
+.which { margin-top: var(--s6); }
+
+@media (min-width: 43.75em) {
+  .land { margin-block-end: calc(var(--s6) * -1); }
+}
+@media (max-width: 43.75em) {
+  .pane.past, .land { grid-template-columns: minmax(0, 1fr); }
+  .past > .told { padding: var(--s5) var(--pane-in) 0; }
+  .past > .shown { padding: var(--s5) var(--pane-in); }
+  .past .choice span { padding-inline: var(--s3); }
+  .land { padding-block: var(--s7); }
+  .pane .action .button { flex: 1 1 auto; width: auto; padding-inline: var(--s3); font-size: var(--t-body); gap: var(--s2); }
+  .which { margin-top: 0; }
+}

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { again, goOn, stop } from '../leaf/check.js'
+import { isRover } from '../leaf/rover.js'
 import { Button } from '../parts/Button.jsx'
-import { go, to } from '../router.js'
+import { to } from '../router.js'
 import { words } from '../words.js'
 
-const { answer: say, wait, refused, problem, gone } = words
+const { answer: say, wait, refused, problem, gone, rover } = words
 
 // Nobody knows how long the server needs. After a while the page says so, and nothing else.
 function useLong(running) {
@@ -47,17 +48,18 @@ const parts = (...sentences) => sentences.filter(Boolean).map((one) => <span key
 // #/leaf/answer: from "Looking at your leaf" to what to do
 export function AnswerView({ stage, photo, answer, why }) {
   const running = ['opening', 'checking', 'looking'].includes(stage), long = useLong(running), sample = Boolean(photo?.sample)
+  const byRover = isRover(photo), camera = to(byRover ? 'leaf/rover' : 'leaf')
 
   if (running) return (
     <Page photo={photo} title={stage === 'looking' && sample ? wait.lookingSample : wait[stage]} later={{ say: wait.long, show: long }}>
-      <Button kind="plain" onClick={() => { stop(); go('leaf') }}>{wait.stop}</Button>
+      <Button kind="plain" onClick={() => { stop(); location.hash = camera }}>{wait.stop}</Button>
     </Page>
   )
   if (stage === 'refused') {
     const told = refused[why]
     return (
-      <Page photo={photo} title={told.title} lead={told.say} asides={[photo && told.on && refused.onSay]}>
-        <Button camera href={to('leaf')}>{refused.new}</Button>
+      <Page photo={photo} title={told.title} lead={byRover && told.on && why !== 'unchecked' ? rover.refused : told.say} asides={[photo && told.on && refused.onSay]}>
+        <Button camera href={camera}>{refused.new}</Button>
         {photo && told.on && <Button kind="plain" onClick={goOn}>{refused.onGo}</Button>}
       </Page>
     )
@@ -65,7 +67,7 @@ export function AnswerView({ stage, photo, answer, why }) {
   if (stage === 'problem') return (
     <Page photo={photo} title={problem[why].title} lead={photo ? problem[why].say : null}>
       {photo && <Button onClick={again}>{problem.go}</Button>}
-      <Button kind="plain" href={to('leaf')}>{refused.new}</Button>
+      <Button kind="plain" href={camera}>{refused.new}</Button>
     </Page>
   )
   if (stage !== 'answer') return <Page title={gone.title} lead={gone.say}><Button camera href={to('leaf')}>{gone.go}</Button></Page>
@@ -73,7 +75,7 @@ export function AnswerView({ stage, photo, answer, why }) {
   const plant = say.plant(answer.crop, sample), notes = [answer.forced && say.forced]
   const closer = <Button kind="plain" className="button plain closer-go" href={to('leaf/closer')}>{say.closer}</Button>
   if (answer.kind === 'unsure') return (
-    <Page photo={photo} drop="cloudy" title={say.unsure} letters={longest(say.unsure)} lead={say.maybe(answer.others.map((one) => one.name))} asides={[...notes, sample && say.sample]} todo={say.wait}>
+    <Page photo={photo} drop="cloudy" title={say.unsure} letters={longest(say.unsure)} lead={say.maybe(answer.others.map((one) => one.name))} asides={[...notes, sample && say.sample]} todo={byRover ? rover.wait : say.wait}>
       <Button kind="glassy" camera href={to('leaf')}>{say.retake}</Button>{closer}
     </Page>
   )
@@ -81,7 +83,7 @@ export function AnswerView({ stage, photo, answer, why }) {
   return (
     <Page photo={photo} drop="clear" title={title} letters={longest(title)} asides={notes} todo={answer.todo}
       lead={healthy ? parts(say.fine(plant), say.sure(answer.sure)) : parts(say.ill(plant, answer.pest), say.sure(answer.sure), say.damage(answer.damage))}>
-      <Button kind="glassy" camera href={to('leaf')}>{say.next}</Button>{closer}
+      <Button kind="glassy" camera href={camera}>{say.next}</Button>{closer}
     </Page>
   )
 }

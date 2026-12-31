@@ -12,6 +12,7 @@
   --deep: #082519; /* a shape on the leaf green */
   --leaf-pale: #1b5340; /* what can be pressed on the leaf green */
   --water: #0b3f4c;
+  --water-pale: #2b6472; /* what can be pressed on the water */
   --mist: #eef2f6;
   --mist-deep: #d9e1ea;
   --fault: #8c1d18;
@@ -54,6 +55,7 @@
   --column: 5.25rem;
   --words: 38%; /* on wide screens, next to the photo */
   --photo-low: 14rem;
+  --past-high: clamp(9rem, 26svh, 16rem);
   --drop: clamp(13rem, min(30vw, 52svh), 30rem);
   --thumb: 13rem;
 

@@ -37,6 +37,7 @@ export function TakePhotoView({ state, video, frame, phone, onTake, onRetake, on
         {shut && phone && <Button camera onClick={() => pick({ camera: true, then: toAnswer })}>{say.phone}</Button>}
         {state !== 'still' && <Button kind={shut && !phone ? 'solid' : 'plain'} onClick={file}>{say.file}</Button>}
         {state !== 'still' && <Button kind="plain" href={to('leaf/samples')}>{say.sample}</Button>}
+        {state !== 'still' && <Button kind="plain" href={to('leaf/rover')}>{say.rover}</Button>}
         {(state === 'refused' || state === 'busy') && <Button kind="plain" onClick={onRetry}>{say.retry}</Button>}
       </div>
     </div>

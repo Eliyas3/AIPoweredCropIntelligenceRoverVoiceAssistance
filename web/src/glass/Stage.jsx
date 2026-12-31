@@ -165,6 +165,7 @@ export function Stage({ place, level = 0, children }) {
       if (goal) for (const one of ['cx', 'cy', 'hw', 'hh', 'r', 'lx', 'ly']) world.g[one] = goal[one]
       draw()
     }
+    world.fit = fit // also after a movement, because the page may have grown meanwhile
     const sizes = world.sizes = new ResizeObserver(fit)
     watch()
     addEventListener('scroll', fit, { passive: true })
@@ -235,7 +236,7 @@ export function Stage({ place, level = 0, children }) {
       const said = world.speed.frame(performance.now())
       if (said === 'smaller') g.dpr = 1
       if (said === 'simple') giveUp()
-    }, onComplete() { delete stageNow.dataset.moving; follow() } })
+    }, onComplete() { delete stageNow.dataset.moving; follow(); world.fit?.() } })
     let next
     move.to(g, { press: 0.965, duration: 0.1 }, 0).to(g, { press: 1, duration: 0.25 }, 0.1)
     // The next place appears inside the glass,

@@ -96,7 +96,7 @@ describe('nothing generic', () => {
   it('has no exception that nothing needs any more', () => expect(ALLOWED.filter((line) => !all.some(covers(line)))).toEqual([]))
   it('uses no token that is not written down', () => {
     const used = sheets.flatMap(([, css]) => [...css.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name))
-    expect(used.filter((name) => !tokens.has(name) && !['--level', '--letters'].includes(name))).toEqual([]) // these two come from the reading and from the name of the illness
+    expect(used.filter((name) => !tokens.has(name) && !['--level', '--letters', '--x'].includes(name))).toEqual([]) // these come from the reading, the name of the illness and the finger
   })
 })
 
