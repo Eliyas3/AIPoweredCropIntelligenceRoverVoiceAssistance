@@ -155,6 +155,7 @@ export function Stage({ place, level = 0, children }) {
     // The page is longer than the screen, or it moved: the menu becomes solid, and the glass goes with its words.
     const fit = () => {
       stage.current.toggleAttribute('data-scrolls', document.documentElement.scrollHeight > innerHeight + 1)
+      stage.current.toggleAttribute('data-moved', scrollY > 8)
       const menu = stage.current.querySelector('[data-glass=menu]')
       stage.current.toggleAttribute('data-wraps', menu.scrollHeight > 1.5 * parseFloat(getComputedStyle(menu).minHeight))
       if (world.move?.isActive()) return
@@ -215,7 +216,7 @@ export function Stage({ place, level = 0, children }) {
       if (!goal) return
       world.move = gsap.timeline({ defaults: { ease: 'expo.out' }, onUpdate: draw })
         .fromTo(g, { visible: 0, hw: goal.hw * 0.4, hh: goal.hh * 0.4, cy: goal.cy - goal.hh * 0.35 }, { visible: 1, hw: goal.hw, hh: goal.hh, cy: goal.cy, duration: 0.75 }, 0)
-        .fromTo(stageNow.querySelectorAll('[data-lead], [data-sup]'), { opacity: 0, y: 9 }, { opacity: 1, y: 0, duration: 0.45, stagger: { each: 0.05, ease: 'power1.out' }, clearProps: 'all' }, 0.05)
+        .fromTo(stageNow.querySelectorAll('[data-lead], [data-sup]'), { opacity: 0, y: (i, one) => (one.hasAttribute('data-lead') ? 18 : 9) }, { opacity: 1, y: 0, duration: 0.45, stagger: { each: 0.05, ease: 'power1.out' }, clearProps: 'all' }, 0.05)
       return
     }
 

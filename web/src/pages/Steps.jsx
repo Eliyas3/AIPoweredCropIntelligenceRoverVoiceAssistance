@@ -49,7 +49,7 @@ export function StepsView({ answer, more }) {
         {answer.steps.map((one, i) => (
           <li key={i}>
             <div><h2>{kind === 'simple' ? say.plain[one.number - 1] ?? one.title : one.title}</h2><p>{one[kind] ?? one.simple ?? one.technical}</p></div>
-            {one.picture && <img src={one.picture} alt="" loading="lazy" />}
+            {one.picture && <img src={one.picture} alt="" />}
           </li>
         ))}
       </ol>

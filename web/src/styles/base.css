@@ -32,6 +32,8 @@ nav b { font-weight: inherit; padding: var(--s2) var(--s4); border-radius: var(-
 /* Bolder without getting wider, so nothing moves to the side */
 nav a[aria-current] b { -webkit-text-stroke: .032em; }
 .short { display: none; }
+/* On a page that moved, the name would lie on top of words and pictures. */
+.stage[data-moved] .name:not(:focus-visible) { opacity: 0; pointer-events: none; }
 /* With very large text the menu takes several lines. Then it does not stay in front of the page. */
 .stage[data-wraps] header { position: static; }
 /* When words slide under the menu, it is a solid shape. */
@@ -45,15 +47,17 @@ main { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); paddin
 .start .lead { margin-top: var(--s5); }
 .start .button { align-self: end; margin-bottom: 21svh; }
 
+@media (max-width: 60em) {
+  nav b { padding-inline: var(--s3); }
+  .long { display: none; }
+  .short { display: inline; }
+}
 @media (max-width: 43.75em) {
   .stage { grid-template-rows: 1fr auto; }
   main { grid-row: 1; padding: var(--s7) var(--edge) var(--s4); }
   header { grid-row: 2; grid-template-columns: minmax(0, 1fr); top: auto; bottom: 0; padding: 0 var(--edge) max(var(--s4), env(safe-area-inset-bottom)); }
   .name { display: none; }
   nav { justify-content: space-between; padding-inline: var(--s2); }
-  nav b { padding-inline: var(--s3); }
-  .long { display: none; }
-  .short { display: inline; }
   .start { justify-items: stretch; text-align: start; }
   .start h1 { max-width: 4.6em; }
   .start .lead { max-width: 18em; }

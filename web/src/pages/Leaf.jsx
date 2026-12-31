@@ -32,7 +32,7 @@ export function TakePhotoView({ state, video, frame, phone, onTake, onRetake, on
         <canvas ref={frame} className="frame" data-seen={state === 'still' ? '' : undefined} aria-hidden="true" />
       </div>
       <div className="actions" data-sup>
-        {state === 'live' && <Button camera onClick={onTake}>{say.take}</Button>}
+        {(state === 'live' || state === 'asking') && <Button camera disabled={state === 'asking'} onClick={onTake}>{say.take}</Button>}
         {state === 'still' && <><Button onClick={onCheck}>{say.check}</Button><Button kind="plain" onClick={onRetake}>{say.retake}</Button></>}
         {shut && phone && <Button camera onClick={() => pick({ camera: true, then: toAnswer })}>{say.phone}</Button>}
         {state !== 'still' && <Button kind={shut && !phone ? 'solid' : 'plain'} onClick={file}>{say.file}</Button>}
@@ -55,7 +55,7 @@ export function Samples() {
     start(async (signal) => asItIs(await (await ask(one.url, { signal, as: 'response' })).blob(), { name: one.file_name, sample: one.crop }))
     toAnswer()
   }
-  if (list?.length === 0) return <Notice {...table.none} action={<Button camera href={to('leaf')}>{table.none.go}</Button>} />
+  if (list?.length === 0) return <div className="leaf"><Notice {...table.none} action={<div className="actions"><Button camera href={to('leaf')}>{table.none.go}</Button></div>} /></div>
   return (
     <div className="leaf table long-page">
       <h1 className="title" data-lead tabIndex={-1}>{table.title}</h1>

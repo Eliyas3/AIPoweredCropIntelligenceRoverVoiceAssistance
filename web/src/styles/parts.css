@@ -25,6 +25,7 @@ nav > .simple { background: var(--menu-tint); box-shadow: var(--cast); }
 .button.dark:focus-visible, .button.window:focus-visible { background: var(--milk); color: var(--night); }
 .button.window:focus-visible .simple { visibility: hidden; }
 .stage[data-ink=milk] .button:is(.plain, .glassy):focus-visible { background: var(--milk); color: var(--leaf); }
+.button.glassy:focus-visible .simple { visibility: hidden; }
 .button:disabled { background: var(--mist-deep); color: var(--quiet); cursor: not-allowed; scale: none; }
 .button[aria-busy] { cursor: progress; scale: none; }
 

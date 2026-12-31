@@ -17,12 +17,18 @@ function useLong(running) {
   return running && long
 }
 
-const Page = ({ photo, title, letters, lead, asides = [], todo, drop, children }) => (
+// The parts of a name stay whole: "Two-Spotted" does not break at its hyphen.
+// An m or a w is almost as wide as two other letters.
+const longest = (title) => Math.max(...title.split(' ').map((one) => one.length + 0.7 * (one.match(/[mw]/gi)?.length ?? 0)))
+const whole = (title) => title.split(' ').flatMap((one, at) => [at > 0 && ' ', <span className="whole" key={at}>{one}</span>])
+
+const Page = ({ photo, title, letters, lead, asides = [], later, todo, drop, children }) => (
   <div className={photo ? 'leaf with-photo' : 'leaf'}>
     <div className="head" style={letters && { '--letters': letters }}>
-      <h1 className={letters ? 'title answer-name' : 'title'} data-lead tabIndex={-1}>{title}</h1>
+      <h1 className={letters ? 'title answer-name' : 'title'} data-lead tabIndex={-1}>{letters ? whole(title) : title}</h1>
       {lead && <p className="lead" data-sup>{lead}</p>}
       {asides.filter(Boolean).map((one) => <p className="aside" key={one} data-sup>{one}</p>)}
+      {later && <p className="aside" data-sup data-later={later.show ? undefined : ''}>{later.say}</p>}
     </div>
     {photo && (
       <div className="photo" data-photo>
@@ -36,7 +42,6 @@ const Page = ({ photo, title, letters, lead, asides = [], todo, drop, children }
   </div>
 )
 
-const longest = (title) => Math.max(...title.split(/[\s-]+/).map((one) => one.length))
 const parts = (...sentences) => sentences.filter(Boolean).map((one) => <span key={one}>{one} </span>)
 
 // #/leaf/answer: from "Looking at your leaf" to what to do
@@ -44,7 +49,7 @@ export function AnswerView({ stage, photo, answer, why }) {
   const running = ['opening', 'checking', 'looking'].includes(stage), long = useLong(running), sample = Boolean(photo?.sample)
 
   if (running) return (
-    <Page photo={photo} title={stage === 'looking' && sample ? wait.lookingSample : wait[stage]} asides={[long && wait.long]}>
+    <Page photo={photo} title={stage === 'looking' && sample ? wait.lookingSample : wait[stage]} later={{ say: wait.long, show: long }}>
       <Button kind="plain" onClick={() => { stop(); go('leaf') }}>{wait.stop}</Button>
     </Page>
   )

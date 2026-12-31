@@ -1,17 +1,22 @@
 /* Everything about a leaf: the words on one side, the photo on the other. On phones the photo lies between the words. */
 .leaf { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; max-width: var(--words); container-type: inline-size; }
 .leaf .title { text-wrap: pretty; }
-/* --letters: the longest word of the name. It never breaks, so it decides the size. */
+/* --letters: the length of the longest word of the name. It never breaks, so it decides the size. */
 .leaf .answer-name { font-size: clamp(var(--t-lead), 100cqi / (var(--letters) * .6), var(--t-name)); line-height: .94; text-wrap: balance; }
+.whole { white-space: nowrap; }
 .leaf .lead { margin-top: var(--s5); max-width: var(--line); }
 .leaf .lead span { display: block; }
 .leaf .aside { margin-top: var(--s4); max-width: var(--line); text-wrap: balance; }
+/* It has its place before it is said, so nothing moves under a finger. */
+[data-later] { visibility: hidden; }
 .leaf h2 { font-size: var(--t-lead); font-weight: var(--w-strong); line-height: 1.2; margin-bottom: var(--s1); }
 .todo { margin-top: var(--s6); max-width: var(--line); font-size: var(--t-button); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s7); }
 .leaf .button.plain { background: var(--leaf-pale); padding-inline: var(--s5); }
+.leaf .button:disabled { background: var(--leaf-pale); color: var(--mist-deep); }
 @media (hover: hover) and (pointer: fine) {
   .leaf .button:is(.plain, .glassy):hover { background: var(--milk); color: var(--leaf); }
+  .button.glassy:hover .simple { visibility: hidden; }
 }
 
 .photo { position: absolute; inset: 0 0 0 40%; overflow: clip; z-index: -1; }
@@ -55,9 +60,10 @@
 .steps li > div { grid-column: 2; max-width: var(--line-title); }
 .steps img { grid-column: 1; grid-row: 1; width: 100%; }
 .steps h2 { margin-bottom: var(--s2); }
-.facts { margin-top: var(--s8); display: grid; gap: var(--s4); min-width: 0; }
+.facts { margin-top: var(--s8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
 .facts table { border-collapse: collapse; }
 .facts :is(th, td) { text-align: start; padding: var(--s2) var(--s5) var(--s2) 0; font-weight: inherit; vertical-align: baseline; }
+.facts > table :is(th, td) { white-space: normal; overflow-wrap: anywhere; }
 .facts thead th { font-weight: var(--w-strong); }
 .scroll { overflow-x: auto; }
 
@@ -74,6 +80,8 @@
   .leaf.with-photo { grid-template-rows: auto minmax(var(--photo-low), 1fr) auto; min-height: 100%; align-content: stretch; }
   .photo { position: relative; inset: auto; margin-inline: calc(var(--edge) * -1); z-index: 0; }
   .leaf .lead { margin-top: var(--s4); }
+  /* While filming, the room belongs to the picture. */
+  .leaf:has(video[data-seen]) .lead { display: none; }
   .todo { margin-top: 0; }
   .actions { margin-top: var(--s4); gap: var(--s2); }
   .actions .button { flex: 1 1 auto; padding-inline: var(--s4); }

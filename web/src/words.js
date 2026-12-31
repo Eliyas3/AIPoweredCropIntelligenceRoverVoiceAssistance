@@ -14,6 +14,7 @@ export const words = {
     title: { asking: 'May we use your camera?', live: 'Fill the picture with one leaf', still: 'Can you see the leaf clearly?' },
     say: {
       asking: 'Your browser asks you now. Press “Allow”.',
+      live: 'Hold still, in daylight, about 15 cm from the leaf.',
       still: 'Nothing is sent before you press “Check this leaf”.',
     },
     // The server sends a copy with at most 480 pixels to Groq when its owner has set that up. The page cannot see whether this is so.
