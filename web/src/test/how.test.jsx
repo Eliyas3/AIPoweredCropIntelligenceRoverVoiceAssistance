@@ -49,7 +49,7 @@ describe('how it works', () => {
   // The server's rule for each band goes through the same code as on the field page. So both pages always give the same advice.
   it.each([90, 60, 35, 25, 10])('%i per cent: the band says the same as the field page', (soil) => {
     const code = readFileSync(new URL('../../../backend/app/services/environmental_risk_service.py', import.meta.url), 'utf8').split('def generate_irrigation_advisory')[1]
-    const rules = [...code.matchAll(/# \d\. .*\n(?:\s+if soil ([<>]) ([\d.]+):)?[^]*?recommendation="(\w+)"[^]*?urgency="(\w+)"/g)].slice(2) // the first two are about standing water and rain
+    const rules = [...code.matchAll(/# \d\. .*\r?\n(?:\s+if soil ([<>]) ([\d.]+):)?[^]*?recommendation="(\w+)"[^]*?urgency="(\w+)"/g)].slice(2) // the first two are about standing water and rain
     const [, , , recommendation, urgency] = rules.find(([, sign, limit]) => !sign || (sign === '<' ? soil < Number(limit) : soil > Number(limit)))
     const advice = readAdvice({ observation_id: 'esp32-1', environmental_risk: { flood_risk_level: 'NORMAL' }, irrigation_advisory: { recommendation, urgency } })
     const [, band] = words.how.soil.find(([from]) => soil >= from), todo = words.field.todo[advice.now ? 'dryNow' : advice.say].replace('.', '')
