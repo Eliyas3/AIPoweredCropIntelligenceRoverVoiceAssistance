@@ -1,0 +1,69 @@
+import { FRAGMENT, VERTEX } from './shader.js'
+
+// Where a picture lies when it covers the whole screen. at: 0 to 1, which part stays when it does not fit.
+export function cover(picture, width, height, at = [0.5, 0.5]) {
+  const fit = Math.max(width / picture.width, height / picture.height), w = picture.width * fit, h = picture.height * fit
+  return [(width - w) * at[0], (height - h) * at[1], w, h]
+}
+
+// Gives back null when this browser cannot draw it. Then the simple glass stays.
+export function createEngine(canvas) {
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' })
+  if (!gl) return null
+  const program = gl.createProgram()
+  for (const [type, code] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+    const shader = gl.createShader(type)
+    gl.shaderSource(shader, code)
+    gl.compileShader(shader)
+    gl.attachShader(program, shader)
+  }
+  gl.linkProgram(program)
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null
+  gl.useProgram(program)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+  const corner = gl.getAttribLocation(program, 'a')
+  gl.enableVertexAttribArray(corner)
+  gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0)
+
+  const places = {}, find = (name) => (places[name] ??= gl.getUniformLocation(program, name))
+  const textures = new Map()
+  function use(slot, picture) {
+    gl.activeTexture(gl.TEXTURE0 + slot)
+    if (textures.has(picture)) return gl.bindTexture(gl.TEXTURE_2D, textures.get(picture))
+    const texture = gl.createTexture()
+    textures.set(picture, texture)
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, picture)
+    for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE)
+    for (const size of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, size, gl.LINEAR)
+  }
+
+  return {
+    draw({ width, height, dpr, a, b, inner = 0, look = [0, 0], fog = 0, ripple = 0, time = 0, glasses }) {
+      const w = Math.round(width * dpr), h = Math.round(height * dpr)
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
+      gl.viewport(0, 0, w, h)
+      use(0, a.picture)
+      use(1, b.picture)
+      gl.uniform1i(find('picA'), 0)
+      gl.uniform1i(find('picB'), 1)
+      gl.uniform4fv(find('mapA'), cover(a.picture, width, height, a.at))
+      gl.uniform4fv(find('mapB'), cover(b.picture, width, height, b.at))
+      gl.uniform2f(find('size'), width, height)
+      gl.uniform2f(find('look'), ...look)
+      for (const [name, value] of Object.entries({ dpr, time, inner, fog, ripple })) gl.uniform1f(find(name), value)
+      for (let i = 0; i < 3; i++) {
+        const one = glasses[i]
+        gl.uniform4f(find(`more[${i}]`), one ? one.visible ?? 1 : 0, one?.zoom ?? 1, one?.drop ?? 0, one?.water ?? 0)
+        if (!one) continue
+        gl.uniform4f(find(`box[${i}]`), one.cx, one.cy, one.hw, one.hh)
+        gl.uniform4f(find(`form[${i}]`), Math.min(one.r, one.hw, one.hh), one.bevel, one.bend, one.frost)
+        gl.uniform4fv(find(`tint[${i}]`), one.tint)
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+    },
+    forget(picture) { gl.deleteTexture(textures.get(picture)); textures.delete(picture) },
+    end() { gl.getExtension('WEBGL_lose_context')?.loseContext() },
+  }
+}
