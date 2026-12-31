@@ -1,12 +1,13 @@
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import { useEffect, useRef, useState } from 'react'
-import { cover, createEngine } from './engine.js'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createEngine } from './engine.js'
 import { lay, paintGround, paintLens } from './ground.js'
 import { ACTION, JOBS, LOOKS_INSIDE, MENU, PEEK, SCENES } from './jobs.js'
-import { wantsSimple, watchSpeed } from './version.js'
+import { Morning } from './Morning.jsx'
+import { isSlow, wantsSimple, watchSpeed } from './version.js'
 
-gsap.registerPlugin(useGSAP)
+// The first page does not move, so what moves the others comes after it. Without it the next page is simply there.
+let gsap
+const loadMotion = () => import('gsap').then((file) => { gsap = file.default })
 
 const TALL = '(max-aspect-ratio: 4/5)'
 const pictures = new Map(), ready = new Set()
@@ -26,8 +27,8 @@ if (typeof window !== 'undefined') {
 }
 const urlOf = (scene) => (matchMedia(TALL).matches ? SCENES[scene].tall : SCENES[scene].wide)
 const loadScene = async (scene) => ({ picture: await load(urlOf(scene)), at: SCENES[scene].at })
-const isReady = (scene) => scene === 'leaf' || ready.has(urlOf(scene))
-const loadPeek = async () => ({ picture: await load(PEEK.picture), at: [0.5, 0.5] })
+const isReady = ({ scene, photo }) => (scene === 'leaf' ? photo !== undefined || ready.has(PEEK) : ready.has(urlOf(scene)))
+const loadPeek = async () => ({ picture: await load(PEEK), at: [0.5, 0.5] })
 
 // The scene, the glass in front of it, and the movement from one place to the next.
 // place: { id, scene, job, ink, photo }. level: water in the pane, 0 to 100.
@@ -38,7 +39,7 @@ export function Stage({ place, level = 0, children }) {
   const now = useRef({ place, level })
   now.current = { place, level }
   // What GSAP moves. It lives outside React, because it changes with every frame.
-  const world = useRef({ g: { visible: 0, inner: 0, ripple: 0, press: 1, dpr: 2, action: 1 }, base: null, within: null, engine: null, move: null, scene: place.scene, look: [0, 0], blown: 1 }).current
+  const world = useRef({ g: { visible: 0, inner: 0, ripple: 0, press: 1, dpr: 2, action: 1, water: 0 }, base: null, within: null, engine: null, move: null, scene: place.scene, look: [0, 0], blown: 1 }).current
 
   const boxOf = (one) => { const r = one.getBoundingClientRect(); return { cx: r.x + r.width / 2, cy: r.y + r.height / 2, hw: r.width / 2, hh: r.height / 2 } }
   const cornerOf = (one, box) => { const said = getComputedStyle(one).borderTopLeftRadius; return Math.min(said.endsWith('%') ? Infinity : parseFloat(said), box.hw, box.hh) }
@@ -89,11 +90,6 @@ export function Stage({ place, level = 0, children }) {
     const main = stage.current.querySelector('[data-glass=main]'), job = JOBS[now.current.place.job]
     if (!main || !job) return null
     const box = boxOf(main), { tint, ...rest } = job, look = { lx: 0, ly: 0 }
-    if (now.current.place.job === 'window' && world.peek) {
-      const [x, y, w, h] = cover(world.peek.picture, canvas.current.clientWidth, canvas.current.clientHeight)
-      look.lx = x + w * PEEK.drop[0] - (box.cx + box.hw * 0.56)
-      look.ly = y + h * PEEK.drop[1] - box.cy
-    }
     if (main.matches('.drop')) { [look.lx, look.ly] = world.look; rest.zoom = zoomOf() }
     return { visible: 1, ...box, r: cornerOf(main, box), ...rest, ...look, t0: tint[0], t1: tint[1], t2: tint[2], t3: tint[3], water: job === JOBS.water ? Math.max(now.current.level / 100, 0.0001) : 0 }
   }
@@ -111,10 +107,32 @@ export function Stage({ place, level = 0, children }) {
   }
   const showLevel = (part) => stage.current?.style.setProperty('--level', `${(part * 100).toFixed(2)}%`)
 
+  // The words rise, the title first. They are looked up only now: a camera may have started meanwhile and changed them.
+  function say(move, at) {
+    const all = [...stage.current.querySelectorAll('[data-lead], [data-sup]')], lead = all.find((one) => one.hasAttribute('data-lead'))
+    const words = gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.45 }, onComplete: () => gsap.set(all, { clearProps: 'all' }) })
+    gsap.set(all, { opacity: 0 }) // each one waits for its turn
+    if (lead) words.fromTo(lead, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55 }, 0.1)
+    // A button of glass is carried by its glass.
+    all.filter((one) => one !== lead).forEach((one, i) => words.fromTo(one, { opacity: 0, y: one.dataset.glass ? 0 : 9 }, { opacity: 1, y: 0 }, 0.18 + 0.15 * (1 - 0.6 ** i)))
+    move.add(words, at)
+    delete stage.current.dataset.moving
+    delete stage.current.dataset.before
+  }
+
+  // Ends a movement in the middle. What it had not shown yet is simply there.
+  function still() {
+    if (!world.move) return
+    world.move.kill()
+    world.move = null
+    gsap.set(stage.current.querySelectorAll('[data-lead], [data-sup]'), { clearProps: 'all' })
+    delete stage.current.dataset.moving
+    delete stage.current.dataset.before
+  }
+
   // No movement: the first picture, a new size, and for people who want less of it.
   function settle() {
-    world.move?.kill()
-    world.move = null
+    still()
     world.ink = now.current.place.ink
     Object.assign(world.g, { visible: 0, inner: LOOKS_INSIDE.includes(now.current.place.job) ? 1 : 0, ripple: 0, press: 1, action: 1 }, aim())
     showLevel(now.current.level / 100)
@@ -123,20 +141,21 @@ export function Stage({ place, level = 0, children }) {
 
   async function bring() {
     const { scene, id } = now.current.place
-    const [base, peek] = await Promise.all([bringScene(scene), loadPeek(), document.fonts.ready])
+    const [base] = await Promise.all([bringScene(scene), document.fonts.ready])
     if (now.current.place.id !== id) return bring()
-    world.peek = peek
     swap(base)
-    world.within = now.current.place.job === 'window' ? peek : base
+    world.within = base
     settle()
   }
 
+  // Also true while the movement waits for its picture. Until it is over, nobody else moves the glass.
+  const moving = () => Boolean(world.move) && world.move.progress() < 1
   const less = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
   // A new water level while the page stays the same.
   function follow() {
     const { g, engine } = world, water = aim()?.water ?? 0
-    if (!engine || !world.base || less()) { if (engine && world.base) settle(); else showLevel(now.current.level / 100); return }
+    if (!engine || !world.base || !gsap || less()) { if (engine && world.base) settle(); else showLevel(now.current.level / 100); return }
     if (Math.abs(g.water - water) < 0.001) return
     gsap.to(g, { water, duration: 0.8, ease: 'power2.out', overwrite: true, onUpdate() { draw(); showLevel(g.water) } })
   }
@@ -147,7 +166,7 @@ export function Stage({ place, level = 0, children }) {
     for (const one of [stage.current, stage.current.querySelector('[data-photo]')]) if (one) world.sizes?.observe(one)
   }
 
-  function giveUp() { world.engine?.end(); world.engine = null; world.move?.progress(1); setVersion('simple') }
+  function giveUp() { world.engine?.end(); world.engine = null; still(); showLevel(now.current.level / 100); setVersion('simple') }
 
   useEffect(() => {
     let gone = false
@@ -158,7 +177,7 @@ export function Stage({ place, level = 0, children }) {
       stage.current.toggleAttribute('data-moved', scrollY > 8)
       const menu = stage.current.querySelector('[data-glass=menu]')
       stage.current.toggleAttribute('data-wraps', menu.scrollHeight > 1.5 * parseFloat(getComputedStyle(menu).minHeight))
-      if (world.move?.isActive()) return
+      if (moving()) return
       if (now.current.place.scene === 'leaf') { const next = leaf(); if (world.base) world.base = world.within = next }
       if (!world.base) return
       const goal = aim()
@@ -170,40 +189,44 @@ export function Stage({ place, level = 0, children }) {
     watch()
     addEventListener('scroll', fit, { passive: true })
     // A pressed button gets smaller, and the glass that it is made of with it.
-    const press = () => gsap.to({}, { duration: 0.2, onUpdate: fit })
+    const press = () => (gsap ? gsap.to({}, { duration: 0.2, onUpdate: fit }) : fit())
     const presses = ['pointerdown', 'pointerup', 'pointercancel']
     presses.forEach((one) => addEventListener(one, press))
-    const stop = () => { gone = true; sizes.disconnect(); removeEventListener('scroll', fit); presses.forEach((one) => removeEventListener(one, press)) }
+    const stop = () => { sizes.disconnect(); removeEventListener('scroll', fit); presses.forEach((one) => removeEventListener(one, press)) }
     const resize = () => { if (world.engine) bring().catch(giveUp); else fit() }
     addEventListener('resize', resize)
-    const plain = () => { bringScene(now.current.place.scene).catch(() => {}); return () => { stop(); removeEventListener('resize', resize) } }
-    if (wantsSimple()) return plain()
-    world.engine = createEngine(canvas.current)
-    if (!world.engine) return plain()
-    world.speed = watchSpeed()
-    bring().then(() => {
-      if (gone) return
-      setVersion('full')
-      const later = window.requestIdleCallback ?? ((run) => setTimeout(run, 1500))
-      later(() => Object.keys(SCENES).forEach((scene) => loadScene(scene).catch(() => {})))
-    }, giveUp)
     const lost = (event) => { event.preventDefault(); giveUp() }
-    canvas.current.addEventListener('webglcontextlost', lost)
-    return () => { stop(); removeEventListener('resize', resize); world.engine?.end(); world.engine = null }
+    const end = () => { gone = true; stop(); removeEventListener('resize', resize); world.move?.kill(); world.engine?.end(); world.engine = null }
+    function begin() {
+      if (gone) return
+      world.engine = wantsSimple() ? null : createEngine(canvas.current)
+      if (!world.engine) { bringScene(now.current.place.scene).catch(() => {}); return }
+      world.speed = watchSpeed()
+      canvas.current.addEventListener('webglcontextlost', lost)
+      bring().then(() => {
+        if (gone) return
+        setVersion('full')
+        // Everything for the next pages, when there is nothing else to do. A slow connection keeps it for what the person wants now.
+        const later = window.requestIdleCallback ?? ((run) => setTimeout(run, 1500))
+        if (!isSlow()) later(() => [loadPeek().then((peek) => { world.peek ??= peek }), ...Object.keys(SCENES).map(loadScene), less() || loadMotion()].forEach((one) => one.catch?.(() => {})))
+      }, giveUp)
+    }
+    // The words are painted first. To build the glass keeps a slow phone busy for a moment.
+    requestAnimationFrame(() => setTimeout(begin))
+    return end
   }, [])
 
-  useGSAP(() => {
+  useLayoutEffect(() => {
     if (first.current) { first.current = false; return }
     const { g, engine } = world, stageNow = stage.current, job = place.job, sameLeaf = world.scene === 'leaf' && place.scene === 'leaf'
     world.scene = place.scene
     if (place.scene !== 'leaf') world.sign = null
-    world.move?.kill()
-    gsap.killTweensOf(g)
-    delete stageNow.dataset.moving
+    still()
+    gsap?.killTweensOf(g)
     scrollTo(0, 0)
     watch()
     // Nobody waits for a movement: when the next picture is not here yet, the words are simply there.
-    if (!engine || !world.base || less() || byKeys || !isReady(place.scene)) {
+    if (!engine || !world.base || !gsap || less() || byKeys || !isReady(place)) {
       world.ink = place.ink
       if (engine) bring().catch(giveUp)
       else { showLevel(level / 100); bringScene(place.scene).catch(() => {}) }
@@ -217,14 +240,14 @@ export function Stage({ place, level = 0, children }) {
       if (!goal) return
       world.move = gsap.timeline({ defaults: { ease: 'expo.out' }, onUpdate: draw })
         .fromTo(g, { visible: 0, hw: goal.hw * 0.4, hh: goal.hh * 0.4, cy: goal.cy - goal.hh * 0.35 }, { visible: 1, hw: goal.hw, hh: goal.hh, cy: goal.cy, duration: 0.75 }, 0)
-        .fromTo(stageNow.querySelectorAll('[data-lead], [data-sup]'), { opacity: 0, y: (i, one) => (one.hasAttribute('data-lead') ? 18 : 9) }, { opacity: 1, y: 0, duration: 0.45, stagger: { each: 0.05, ease: 'power1.out' }, clearProps: 'all' }, 0.05)
+      say(world.move, 0)
       return
     }
 
     const width = canvas.current.clientWidth, height = canvas.current.clientHeight, round = Math.hypot(width, height) * 0.62
-    const lead = stageNow.querySelector('[data-lead]'), rest = [...stageNow.querySelectorAll('[data-sup]')]
-    gsap.set([lead, ...rest].filter(Boolean), { opacity: 0 })
+    // Until the glass is open the new words are hidden, and the menu keeps the colour of the page that is still behind it.
     stageNow.dataset.moving = ''
+    if (world.ink) stageNow.dataset.before = world.ink
     g.action = 0
     world.speed.rest()
     // A page without its own glass had none to open, so the glass comes out of the menu.
@@ -236,7 +259,7 @@ export function Stage({ place, level = 0, children }) {
       const said = world.speed.frame(performance.now())
       if (said === 'smaller') g.dpr = 1
       if (said === 'simple') giveUp()
-    }, onComplete() { delete stageNow.dataset.moving; follow(); world.fit?.() } })
+    }, onComplete() { follow(); world.fit?.() } })
     let next
     move.to(g, { press: 0.965, duration: 0.1 }, 0).to(g, { press: 1, duration: 0.25 }, 0.1)
     // The next place appears inside the glass,
@@ -244,25 +267,21 @@ export function Stage({ place, level = 0, children }) {
     if (g.inner > 0.01) { move.to(g, { inner: 0, duration: 0.14, ease: 'none' }, 0); open = 0.14 }
     move.call(() => { world.within = next }, null, open).to(g, { inner: 1, lx: 0, ly: 0, duration: 0.24, ease: 'none' }, open + 0.001)
     // the glass opens until it is the whole page,
-    move.to(g, { cx: width / 2, cy: height / 2, hw: round, hh: round, r: round, zoom: 1, drop: 0, frost: 0, fog: 0, water: 0, t3: 0, bend: 60, bevel: 90, duration: 0.62, ease: 'power3.in' }, open)
-    move.addLabel('there').call(() => { swap(next); world.within = job === 'window' ? world.peek : next; world.ink = place.ink; g.inner = job === 'window' ? 0 : 1; delete stageNow.dataset.moving }, null, 'there')
+    move.to(g, { cx: width / 2, cy: height / 2, hw: round, hh: round, r: round, zoom: 1, drop: 0, frost: 0, fog: 0, water: 0, t3: 0, bend: 60, bevel: 90, duration: 0.52, ease: 'power1.in' }, open)
+    move.addLabel('there').call(() => { swap(next); world.within = next; world.ink = place.ink; g.inner = 1; say(move, 'there') }, null, 'there')
     // and gathers again as the thing that this place needs.
     if (place.scene === 'leaf') paint()
     const goal = aim()
     move.to(g, { action: 1, duration: 0.4 }, 'there+=0.25')
     if (goal) {
       move.to(g, { ...goal, water: goal.water ? 0.0001 : 0, duration: 0.78, ease: 'expo.out' }, 'there+=0.001')
-      if (job === 'window') move.to(g, { inner: 1, duration: 0.5 }, 'there+=0.12')
       if (goal.water) move.to(g, { water: () => Math.max(now.current.level / 100, 0.0001), duration: 0.85, ease: 'power2.out' }, 'there+=0.22').set(g, { ripple: 1 }, 'there+=0.22').to(g, { ripple: 0, duration: 1.4, ease: 'power1.out' }, 'there+=0.9')
     } else move.to(g, { visible: 0, duration: 0.4 }, 'there+=0.001')
-    if (lead) move.fromTo(lead, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, clearProps: 'all' }, 'there+=0.1')
-    rest.forEach((one, i) => move.fromTo(one, { opacity: 0, y: 9 }, { opacity: 1, y: 0, duration: 0.45, clearProps: 'all' }, `there+=${0.18 + 0.15 * (1 - 0.6 ** i)}`))
-
     bringScene(place.scene).then((scene) => { if (world.move === move) { next = scene; move.play() } }, giveUp)
-  }, { dependencies: [place.id], scope: stage })
+  }, [place.id])
 
   // A new reading while the page is open. During a movement the end of it looks after this.
-  useGSAP(() => { if (!world.move?.isActive()) follow() }, { dependencies: [level], scope: stage })
+  useLayoutEffect(() => { if (!moving()) follow() }, [level])
 
   const scene = SCENES[place.scene]
   return (
@@ -274,6 +293,7 @@ export function Stage({ place, level = 0, children }) {
         </picture>
       ) : <canvas key="leaf" className="ground" ref={ground} aria-hidden="true" />}
       <canvas className="glass" ref={canvas} aria-hidden="true" />
+      <Morning on={place.id === 'start' && version === 'full'} />
       {children}
     </div>
   )

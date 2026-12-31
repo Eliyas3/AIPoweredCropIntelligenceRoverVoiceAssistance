@@ -10,12 +10,15 @@ const ALLOWED = [
   ['shadow', 'styles/parts.css', 'nav > .simple', 'The simple glass: the menu'],
   ['shadow', 'styles/parts.css', '.pane > .simple.air', 'The simple glass: the pane above the water'],
   ['shadow', 'styles/parts.css', '.pane > .simple.wet', 'The simple glass: the pane below the water'],
+  ['shadow', 'styles/parts.css', '.button.window .simple', 'The simple glass: the button of the start page'],
   ['round shape', 'styles/tokens.css', '--r-drop', 'A drop of water is round'],
   ['gradient', 'styles/leaf.css', '.photo :is(video', 'The same: --sink'],
   ['shadow', 'styles/leaf.css', '.drop .simple', 'The simple glass: the drop'],
   ['gradient', 'styles/tokens.css', '--sink', 'The live picture sinks into the dark next to the words, like the photo that ground.js paints'],
+  ['gradient', 'styles/tokens.css', '--haze', 'The morning light on the start page begins and ends softly in the sky'],
+  ['gradient', 'styles/base.css', '.morning > div > div', 'The same: --haze'],
   ['loose text size', 'styles/leaf.css', '.answer-name', 'The longest word of an illness decides how large its name can be'],
-  ['gradient', 'styles/parts.css', '.button.window .simple', 'One even colour over the leaf in the button, no change of colour'],
+  ['loose text size', 'styles/crops.css', '.names b', 'How sure the model is decides how large the name of a crop is'],
 ]
 
 const SRC = fileURLToPath(new URL('..', import.meta.url))
@@ -96,7 +99,7 @@ describe('nothing generic', () => {
   it('has no exception that nothing needs any more', () => expect(ALLOWED.filter((line) => !all.some(covers(line)))).toEqual([]))
   it('uses no token that is not written down', () => {
     const used = sheets.flatMap(([, css]) => [...css.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name))
-    expect(used.filter((name) => !tokens.has(name) && !['--level', '--letters', '--x'].includes(name))).toEqual([]) // these come from the reading, the name of the illness and the finger
+    expect(used.filter((name) => !tokens.has(name) && !['--level', '--letters', '--x', '--part', '--longest', '--all', '--gaps'].includes(name))).toEqual([]) // these come from the reading, the name of the illness, the finger and the names of the crops
   })
 })
 

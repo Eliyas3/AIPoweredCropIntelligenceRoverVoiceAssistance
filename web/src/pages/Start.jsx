@@ -6,8 +6,10 @@ const { start } = words
 
 export const Start = () => (
   <div className="start">
-    <h1 data-lead tabIndex={-1}>{start.title}</h1>
-    <p className="lead" data-sup>{start.say}</p>
-    <Button kind="window" camera href={to('leaf')}>{start.go}</Button>
+    <div>
+      <h1 data-lead tabIndex={-1}>{start.title}</h1>
+      <p className="lead" data-sup>{start.say}</p>
+    </div>
+    <Button kind="window" data-sup camera href={to('leaf')}>{start.go}</Button>
   </div>
 )

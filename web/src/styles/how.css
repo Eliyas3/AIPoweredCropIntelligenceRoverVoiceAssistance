@@ -1,0 +1,57 @@
+/* How it works. The way from the field to the page, and on each part of it how that part is now. */
+.pane.now { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s7); padding: var(--s7) var(--pane-in); }
+.now .told { position: relative; }
+.now .title { margin: 0; }
+.now .lead { margin-top: var(--s4); min-height: 1.4em; text-wrap: pretty; }
+.now ul { position: relative; list-style: none; padding: 0; display: grid; gap: var(--s4); font-size: var(--t-button); }
+.now li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s1) var(--s7); align-items: baseline; }
+.now b { font-weight: var(--w-strong); }
+
+.how :is(section, .meet > div) > p + p, .how details > p { margin-top: var(--s4); }
+.how p { max-width: var(--line); text-wrap: pretty; }
+.how .meet { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s6) var(--s8); align-items: center; }
+.meet figure { margin: 0; display: grid; gap: var(--s2); }
+.meet img { display: block; width: 100%; height: auto; }
+.meet dl { margin-top: var(--s3); display: grid; gap: var(--s2); }
+.meet dl div { display: flex; flex-flow: row wrap; gap: 0 var(--s3); align-items: baseline; }
+.meet dt { flex: 0 0 5rem; margin: 0; line-height: var(--lh-text); font-weight: var(--w-strong); }
+.meet dd { flex: 1 1 7rem; min-width: 0; font-size: var(--t-body); line-height: var(--lh-text); letter-spacing: 0; white-space: normal; }
+
+/* The results belong to the two models above them */
+.land.how > .numbers { margin-top: calc(var(--s5) * -1); }
+/* What a person may want to know, but does not need first */
+.how .small h2 { font-size: var(--t-lead); font-weight: var(--w-strong); letter-spacing: 0; line-height: 1.2; margin-bottom: var(--s3); }
+/* Next to the last words, where the page ends */
+.land.how > .actions { grid-column: auto; align-self: end; }
+
+/* A cut through the soil: full of water at the top, dry at the bottom */
+.soil { list-style: none; padding: 0; display: grid; height: max-content; min-height: var(--soil-high); }
+.soil li { display: flex; flex-wrap: wrap; align-content: start; align-items: baseline; gap: 0 var(--s4); padding: var(--s1) var(--s4); background: var(--soil-dry); overflow-wrap: anywhere; }
+.soil li:nth-child(1) { background: var(--water); color: var(--milk); }
+.soil li:nth-child(2) { background: var(--water-pale); color: var(--milk); }
+.soil li:nth-child(3) { background: var(--soil-wet); }
+.soil li:nth-child(4) { background: var(--soil-damp); }
+.soil li b { min-width: min(6.25rem, 100%); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
+.soil strong { margin-inline-start: auto; font-weight: var(--w-strong); }
+
+.how .numbers b { display: block; font-weight: var(--w-strong); }
+.how .numbers :is(th, td) { padding-block: var(--s2); }
+
+@media (forced-colors: active) {
+  .soil li { border: 1px solid; }
+}
+@media (max-width: 43.75em) {
+  .pane.now { padding-block: var(--s6); gap: var(--s6); }
+  .now .lead { min-height: 2.8em; }
+  .now li { grid-template-columns: minmax(0, 1fr); }
+  /* The two longer sentences have their place before they are known, so nothing moves. */
+  .now li:nth-child(n + 2) span { min-height: 2.8em; }
+  .how .meet { grid-template-columns: minmax(0, 1fr); }
+  .how .meet { gap: var(--s5); }
+  .meet figure { margin-inline: calc(var(--edge) * -1); }
+  .meet figcaption { padding-inline: var(--edge); }
+  /* Every result stands below its task, so nobody has to push the table to the side. */
+  .how .numbers :is(table, tbody, tr, th, td) { display: block; padding: 0; }
+  .how .numbers thead { position: absolute; clip-path: inset(50%); }
+  .how .numbers tr { margin-bottom: var(--s5); }
+}

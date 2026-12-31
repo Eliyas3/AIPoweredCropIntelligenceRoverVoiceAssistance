@@ -1,3 +1,6 @@
+/* Pulling the page down would load it again, and the photo would be gone. */
+html:has([data-scene=leaf]) { overscroll-behavior-y: none; }
+
 /* Everything about a leaf: the words on one side, the photo on the other. On phones the photo lies between the words. */
 .leaf { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; max-width: var(--words); container-type: inline-size; }
 .leaf .title { text-wrap: pretty; }
@@ -69,6 +72,7 @@
 .facts > table :is(th, td) { white-space: normal; overflow-wrap: anywhere; }
 .facts thead th { font-weight: var(--w-strong); }
 .scroll { overflow-x: auto; }
+.scroll:focus-visible { background: var(--leaf-pale); }
 
 /* One of a few, on the leaf green */
 .leaf .choice span { background: var(--leaf-pale); }
@@ -83,6 +87,9 @@
 @media (max-width: 43.75em) {
   main:has(> .leaf) { padding-top: var(--s5); }
   .leaf { max-width: none; }
+  .leaf:is(:has(> .notice), :has(> .head + .foot)) { min-height: 100%; align-content: stretch; }
+  .leaf > .head + .foot { align-self: end; }
+  .leaf:has(> .head + .foot) { grid-template-rows: auto 1fr; }
   .leaf.with-photo { grid-template-rows: auto minmax(var(--photo-low), 1fr) auto; min-height: 100%; align-content: stretch; }
   .photo { position: relative; inset: auto; margin-inline: calc(var(--edge) * -1); z-index: 0; }
   .leaf .lead { margin-top: var(--s4); }
@@ -91,7 +98,7 @@
   .todo { margin-top: 0; }
   .actions { margin-top: var(--s4); gap: var(--s2); }
   .actions .button { flex: 1 1 auto; padding-inline: var(--s4); }
-  .leaf .button.plain { min-height: var(--touch); font-size: var(--t-body); }
+  .leaf .button.plain, .steady .button.instead { min-height: var(--touch); font-size: var(--t-body); }
   .leaf .actions:has(.closer-go) .button { min-height: var(--action); font-size: var(--t-body); padding-inline: var(--s3); gap: var(--s2); }
   .table ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .closer { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }

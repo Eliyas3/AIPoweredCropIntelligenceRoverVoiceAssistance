@@ -9,7 +9,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
     "@react-three/fiber": "^9.8.2",
     "@shadergradient/react": "^2.4.25",
     "camera-controls": "^3.1.2",

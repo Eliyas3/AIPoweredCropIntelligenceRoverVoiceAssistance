@@ -13,6 +13,7 @@ h1, .title { font-size: var(--t-title); font-weight: var(--w-title); letter-spac
 .stage { min-height: 100svh; display: grid; grid-template: auto 1fr / minmax(0, 1fr); color: var(--night); }
 .stage[data-ink=milk] { color: var(--milk); }
 .stage[data-moving] main { pointer-events: none; }
+.stage[data-moving] main :is([data-lead], [data-sup]) { opacity: 0; }
 .stage { position: relative; }
 .scene, .glass { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; }
 .ground { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
@@ -22,11 +23,21 @@ html:has([data-scene=leaf]) { background: var(--leaf); }
 .stage[data-version=simple] .glass { opacity: 0; }
 .stage[data-version=full] .simple { visibility: hidden; }
 
+/* The morning light on the start page: a box as large as the picture below it, and in it the sky right above the horizon. */
+.morning { position: fixed; inset: 0; height: 100lvh; overflow: clip; z-index: -1; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity var(--press); }
+.morning[data-seen] { opacity: 1; transition: opacity var(--dawn) ease-in-out; }
+.morning > div { position: absolute; left: 50%; translate: -50%; width: max(100%, 100lvh * var(--sky-shape)); aspect-ratio: var(--sky-shape); }
+.morning > div > div { position: absolute; inset: var(--sky-top) 0 calc(100% - var(--horizon)); mask-image: var(--haze); }
+/* Drawn narrow and pulled wide, so that the light lies in long flat bands like mist. */
+.morning > div > div > div { width: 30%; height: 100%; scale: 3.34 1; transform-origin: 0 0; }
+
 header { grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr); align-items: center; padding: var(--s5) var(--edge) 0; position: sticky; top: 0; z-index: 1; pointer-events: none; }
 header > * { pointer-events: auto; }
 .name { justify-self: start; display: grid; align-items: center; min-height: var(--touch); padding-inline: var(--s3); margin-inline: calc(var(--s3) * -1); font-weight: var(--w-title); border-radius: var(--r-field); }
 nav { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; min-height: var(--bar); padding-inline: var(--s3); border-radius: calc(var(--bar) / 2); color: var(--night); }
 .stage[data-ink=milk] nav { color: var(--milk); }
+.stage[data-before=night]:not([data-scrolls]) nav { color: var(--night); }
+.stage[data-before=milk]:not([data-scrolls]) nav { color: var(--milk); }
 nav a { position: relative; display: grid; place-items: center; min-width: var(--touch); min-height: var(--touch); white-space: nowrap; }
 nav b { font-weight: inherit; padding: var(--s2) var(--s4); border-radius: var(--r-pill); }
 /* Bolder without getting wider, so nothing moves to the side */
@@ -42,10 +53,12 @@ nav a[aria-current] b { -webkit-text-stroke: .032em; }
 
 main { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--s7) var(--edge) var(--s6); min-width: 0; }
 
-.start { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr); justify-items: center; text-align: center; }
+.start { display: grid; grid-template: auto 1fr / minmax(0, 1fr); justify-items: center; text-align: center; }
 .start h1 { font-size: var(--t-huge); }
 .start .lead { margin-top: var(--s5); }
-.start .button { align-self: end; margin-bottom: 21svh; }
+/* The words and the button stand together in the calm sky. The button never lies across the horizon. */
+main:has(> .start) { padding-top: var(--s6); }
+.start .button { align-self: start; margin-top: var(--s6); }
 
 @media (max-width: 60em) {
   nav b { padding-inline: var(--s3); }
@@ -58,10 +71,11 @@ main { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); paddin
   header { grid-row: 2; grid-template-columns: minmax(0, 1fr); top: auto; bottom: 0; padding: 0 var(--edge) max(var(--s4), env(safe-area-inset-bottom)); }
   .name { display: none; }
   nav { justify-content: space-between; padding-inline: var(--s2); }
+  main:has(> .start) { padding-top: var(--s7); }
   .start { justify-items: stretch; text-align: start; }
   .start h1 { max-width: 4.6em; }
   .start .lead { max-width: 18em; }
-  .start .button { margin-bottom: 0; }
+  .start .button { align-self: end; }
 }
 
 @media (hover: hover) and (pointer: fine) {

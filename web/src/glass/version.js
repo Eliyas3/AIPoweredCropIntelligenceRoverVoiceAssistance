@@ -4,6 +4,9 @@ export function wantsSimple({ media = matchMedia, link = navigator.connection } 
   return media('(prefers-reduced-transparency: reduce)').matches || media('(prefers-contrast: more)').matches || media('(forced-colors: active)').matches || Boolean(link?.saveData)
 }
 
+// The browser guesses how fast the connection is. No guess: it is good enough.
+export const isSlow = (link = navigator.connection) => (link?.effectiveType ?? '4g') !== '4g'
+
 // Watches the real time of each picture while something moves.
 // Says 'smaller' when the phone cannot keep up, and 'simple' when smaller pictures do not help either.
 export function watchSpeed({ limit = 34, frames = 12 } = {}) {
