@@ -41,7 +41,7 @@ The system is built upon four fundamental design principles:
       │  Crop Intelligence Sensor Node (ESP32 + DHT11 + Capacitive Soil │
       │  + Rain Sensor + Water Level + NEO-6M GPS + 16x2 I2C LCD)       │
       │  OV2640 Field Camera Module (ESP32-CAM Streaming Gateway)       │
-      │  Web Teleoperation Dashboard (Vanilla JS SPA)                   │
+      │  Website (React, source in web/)                                │
       └────────────────────────────────┬────────────────────────────────┘
                                        │ HTTPS / WSS Telemetry Stream
                                        ▼

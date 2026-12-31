@@ -27,7 +27,7 @@ The **AI Powered Crop Intelligence Rover** platform is engineered with distinct 
    * Layer-by-layer Grad-CAM heatmaps verify that network activation focuses on genuine pathological lesions rather than background soil, shadows, or specular sunlight.
 
 5. **Edge-Resilient Dual-Mode IoT Telemetry:**
-   * The ESP32 Crop Intelligence node features automatic network failover: if cloud endpoints experience latency or interruption, telemetry is queued and mirrored to local edge gateways, and the last valid state is retained in offline browser storage.
+   * The ESP32 Crop Intelligence node features automatic network failover: if cloud endpoints experience latency or interruption, telemetry is queued and mirrored to local edge gateways. The website keeps no reading when it is closed.
 
 ---
 

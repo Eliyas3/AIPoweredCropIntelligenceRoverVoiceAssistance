@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Crop Intelligence Rover</title>
+    <meta name="description" content="Take a photo of a leaf and read what is wrong and what to do. See how your field is now.">
+    <meta name="theme-color" content="#8fb6de">
+    <link rel="icon" href="data:,">
+    <link rel="preload" href="/src/fonts/host-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- These pages begin with the newest reading, so it is asked for while the program still loads. -->
+    <script>
+      if (/^#\/(field|crops)/.test(location.hash)) {
+        for (const path of ['/latest', '/api/v1/iot/observation/latest']) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: path }))
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>This page needs JavaScript.</noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

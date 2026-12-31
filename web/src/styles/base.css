@@ -1,0 +1,85 @@
+/* The page: one scene, one glass, few words. */
+* { box-sizing: border-box; margin: 0; }
+html { scroll-padding-block: calc(var(--bar) + var(--s6)); overflow-x: clip; background: var(--mist); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: clip; font: var(--w-text) var(--t-body)/var(--lh-text) var(--font); color: var(--night); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+h1, .title { font-size: var(--t-title); font-weight: var(--w-title); letter-spacing: var(--tight); line-height: var(--lh-title); text-wrap: balance; overflow-wrap: break-word; }
+.lead { font-size: var(--t-lead); text-wrap: balance; }
+/* No ring. The control itself changes, and Windows high contrast makes this line visible. */
+:focus-visible { outline: 2px solid transparent; }
+[data-lead]:focus { outline: none; }
+
+.stage { min-height: 100svh; display: grid; grid-template: auto 1fr / minmax(0, 1fr); color: var(--night); }
+.stage[data-ink=milk] { color: var(--milk); }
+.stage[data-moving] main { pointer-events: none; }
+.stage[data-moving] main :is([data-lead], [data-sup]) { opacity: 0; }
+.stage { position: relative; }
+.scene, .glass { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; }
+.ground { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+html:has([data-scene=leaf]) { background: var(--leaf); }
+.scene { object-fit: cover; }
+.glass { transition: opacity var(--press); }
+.stage[data-version=simple] .glass { opacity: 0; }
+.stage[data-version=full] .simple { visibility: hidden; }
+
+/* The morning light on the start page: a box as large as the picture below it, and in it the sky right above the horizon. */
+.morning { position: fixed; inset: 0; height: 100lvh; overflow: clip; z-index: -1; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity var(--press); }
+.morning[data-seen] { opacity: 1; transition: opacity var(--dawn) ease-in-out; }
+.morning > div { position: absolute; left: 50%; translate: -50%; width: max(100%, 100lvh * var(--sky-shape)); aspect-ratio: var(--sky-shape); }
+.morning > div > div { position: absolute; inset: var(--sky-top) 0 calc(100% - var(--horizon)); mask-image: var(--haze); }
+/* Drawn narrow and pulled wide, so that the light lies in long flat bands like mist. */
+.morning > div > div > div { width: 30%; height: 100%; scale: 3.34 1; transform-origin: 0 0; }
+
+header { grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr); align-items: center; padding: var(--s5) var(--edge) 0; position: sticky; top: 0; z-index: 1; pointer-events: none; }
+header > * { pointer-events: auto; }
+.name { justify-self: start; display: grid; align-items: center; min-height: var(--touch); padding-inline: var(--s3); margin-inline: calc(var(--s3) * -1); font-weight: var(--w-title); border-radius: var(--r-field); }
+nav { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; min-height: var(--bar); padding-inline: var(--s3); border-radius: calc(var(--bar) / 2); color: var(--night); }
+.stage[data-ink=milk] nav { color: var(--milk); }
+.stage[data-before=night]:not([data-scrolls]) nav { color: var(--night); }
+.stage[data-before=milk]:not([data-scrolls]) nav { color: var(--milk); }
+nav a { position: relative; display: grid; place-items: center; min-width: var(--touch); min-height: var(--touch); white-space: nowrap; }
+nav b { font-weight: inherit; padding: var(--s2) var(--s4); border-radius: var(--r-pill); }
+/* Bolder without getting wider, so nothing moves to the side */
+nav a[aria-current] b { -webkit-text-stroke: .032em; }
+.short { display: none; }
+/* On a page that moved, the name would lie on top of words and pictures. */
+.stage[data-moved] .name:not(:focus-visible) { opacity: 0; pointer-events: none; }
+/* With very large text the menu takes several lines. Then it does not stay in front of the page. */
+.stage[data-wraps] header { position: static; }
+/* When words slide under the menu, it is a solid shape. */
+.stage[data-scrolls] nav { background: var(--milk); color: var(--night); }
+.stage[data-scrolls][data-ink=milk] nav { background: var(--deep); color: var(--milk); }
+
+main { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--s7) var(--edge) var(--s6); min-width: 0; }
+
+.start { display: grid; grid-template: auto 1fr / minmax(0, 1fr); justify-items: center; text-align: center; }
+.start h1 { font-size: var(--t-huge); }
+.start .lead { margin-top: var(--s5); }
+/* The words and the button stand together in the calm sky. The button never lies across the horizon. */
+main:has(> .start) { padding-top: var(--s6); }
+.start .button { align-self: start; margin-top: var(--s6); }
+
+@media (max-width: 60em) {
+  nav b { padding-inline: var(--s3); }
+  .long { display: none; }
+  .short { display: inline; }
+}
+@media (max-width: 43.75em) {
+  .stage { grid-template-rows: 1fr auto; }
+  main { grid-row: 1; padding: var(--s7) var(--edge) var(--s4); }
+  header { grid-row: 2; grid-template-columns: minmax(0, 1fr); top: auto; bottom: 0; padding: 0 var(--edge) max(var(--s4), env(safe-area-inset-bottom)); }
+  .name { display: none; }
+  nav { justify-content: space-between; padding-inline: var(--s2); }
+  main:has(> .start) { padding-top: var(--s7); }
+  .start { justify-items: stretch; text-align: start; }
+  .start h1 { max-width: 4.6em; }
+  .start .lead { max-width: 18em; }
+  .start .button { align-self: end; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  nav a:hover b { -webkit-text-stroke: .032em; }
+}
+nav a:focus-visible b, .name:focus-visible { background: var(--night); color: var(--milk); }
+.stage[data-ink=milk] :is(nav a:focus-visible b, .name:focus-visible) { background: var(--milk); color: var(--night); }

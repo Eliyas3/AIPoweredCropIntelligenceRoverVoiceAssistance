@@ -18,7 +18,7 @@ All vision inference runs strictly server side. Client browsers and mobile field
 ### 2.1 Prerequisites
 * Python 3.10, 3.11, 3.12, or 3.13
 * PyTorch 2.0 or higher
-* Node.js (optional, for frontend testing)
+* Node.js 22 or newer (optional, only to change or test the website)
 
 ### 2.2 Installation
 ```bash
@@ -42,15 +42,17 @@ python3 backend/run.py
 The server preloads the model registry, warms up GPU or CPU kernels, and binds to `http://0.0.0.0:8000`.
 
 ### 2.4 Opening the Web Client
-The frontend is a vanilla single page application requiring zero compilation or bundling steps:
-```bash
-# Option A: Open directly in your browser
-open frontend/index.html
+The backend serves the built website from `frontend/`. Open `http://localhost:8000`. Opening `frontend/index.html` as a file does not work.
 
-# Option B: Serve through a local HTTP server
-python3 -m http.server 3000 --directory frontend
+The source is in `web/`. To change it:
+```bash
+cd web
+npm install
+npm run dev     # http://localhost:3000, needs the backend on port 8000
+npm test
+npm run build   # writes frontend/index.html and frontend/ui
 ```
-Navigate to `http://localhost:3000` to interact with the diagnostic dashboard.
+Commit what `npm run build` writes. The server only pulls the repository and does not build.
 
 ---
 

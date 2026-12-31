@@ -1,0 +1,57 @@
+/* Choose a crop. The pane of glass over the clear field: this was measured. */
+.pane.sown { grid-template: auto 1fr auto / minmax(0, 1fr); color: var(--night); }
+.sown > .above { position: relative; padding: var(--s5) var(--pane-in) 0; }
+.sown .top p:last-child { font-size: var(--t-button); text-align: end; }
+.sown .age { max-width: none; }
+/* The name leads, so the sentence above it is small. */
+.sown .title { grid-row: auto; margin-top: var(--s7); }
+.sown:has(.standing) .title, .result .title { font-size: var(--t-unit); font-weight: var(--w-strong); letter-spacing: 0; line-height: 1.2; }
+.sown .lead { grid-row: auto; }
+.standing { position: relative; align-self: end; padding: var(--s7) var(--pane-in) var(--s2); }
+.earth { position: relative; grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4) var(--s6); padding: var(--s5) var(--pane-in) var(--s6); background: var(--earth); color: var(--milk); border-radius: 0 0 var(--r-pane) var(--r-pane); }
+.earth p { flex: 1 1 var(--entry); max-width: var(--line); }
+
+/* The surer the model is, the larger the name. All of them shrink together until they fit next to each other. */
+.names { list-style: none; padding: 0; container-type: inline-size; display: flex; flex-wrap: wrap; align-items: end; align-items: last baseline; gap: var(--s4) var(--s7); }
+.names li { --size: min(var(--t-name), (100cqi - var(--gaps) * var(--s7)) / (var(--all) * .56)); display: grid; gap: var(--s1); min-width: 0; }
+.names b { font-size: max(var(--t-lead), var(--size) * var(--part)); font-weight: var(--w-title); letter-spacing: calc(var(--tight) * var(--part)); line-height: 1; overflow-wrap: anywhere; }
+.names span { grid-row: 1; font-size: var(--t-button); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* The milky page: these numbers were only tried. */
+.veil { position: fixed; inset: calc(var(--s6) * -1); z-index: -1; }
+.veil .simple { background: var(--veil-tint); }
+.trying { width: 100%; max-width: var(--pane-wide); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s6); }
+.trying .lead { margin-top: var(--s4); }
+.trying form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(13rem, 30%)), 1fr)); gap: var(--s6) var(--s5); align-items: start; }
+.trying .entry, .trying .choice span { background: var(--milk); }
+.trying .entry:has(input:focus), .trying .choice input:checked + span { background: var(--night); color: var(--milk); }
+.trying .choice input:focus-visible + span { background: var(--milk); color: var(--night); }
+.trying .choice > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.trying :is(.entry, .choice span) { min-height: var(--column); }
+.trying .field { width: auto; }
+.send { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); }
+.send p { order: 1; text-wrap: pretty; flex: 1 1 var(--entry); max-width: var(--line); }
+.send .dark { min-width: min(100%, var(--asks)); }
+.result { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+.result .title { max-width: var(--line); }
+.result .title:focus { outline: none; }
+
+@media (max-width: 43.75em) {
+  .sown > .above { padding-top: var(--s5); }
+  .sown .top p:last-child { text-align: start; }
+  .sown .title { margin-top: var(--s5); }
+  .sown:has(.standing) .title { min-height: 2.4em; } /* two lines: an old reading says more, and nothing below it moves */
+  .sown .above .top { min-height: 4.5rem; }
+  .standing { min-height: var(--names-high); padding-top: var(--s5); display: grid; align-content: end; grid-template-columns: minmax(0, 1fr); }
+  .earth .button { width: 100%; }
+  .names { display: grid; gap: var(--s3); padding-bottom: var(--s3); }
+  .names li { --size: min(var(--t-name), 100cqi / (var(--longest) * .58)); }
+  .names span { grid-row: auto; }
+  .trying { gap: var(--s5); }
+  .trying form { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--s5) var(--s3); }
+  .trying form > [data-first] { grid-column: 1 / -1; }
+  .trying :is(.entry, .choice span) { min-height: var(--action); }
+  .trying .entry { padding-inline: var(--s3); }
+  .send .button { flex: 1 1 auto; }
+  .send p { order: 0; flex-basis: 100%; }
+}
