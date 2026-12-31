@@ -42,7 +42,7 @@ The closest contemporary research benchmark in autonomous crop disease perceptio
 | **Explainability** | Static Class Activation Maps (CAM) | Dynamic 9-stage Grad-CAM pipeline with channel-level feature maps |
 | **Environmental Telemetry** | Image-only perception; no ambient sensing | Coupled multi-sensor node (temperature, humidity, soil moisture, rain, water level, GPS) |
 | **Disease Prediction** | Reactive (classifies visible damage only) | Dual-stream: reactive visual diagnosis + proactive microclimatic incubation risk |
-| **Farmer Interface** | Mobile application interface | Responsive dual-panel web dashboard + on-rover 16x2 I2C LCD character display + XiaoZhi voice MCP |
+| **Farmer Interface** | Mobile application interface | Phone-first website + on-rover 16x2 I2C LCD character display + XiaoZhi voice MCP |
 
 ---
 

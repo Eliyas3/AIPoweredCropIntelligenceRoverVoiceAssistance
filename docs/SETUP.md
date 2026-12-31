@@ -11,7 +11,7 @@ Ensure your host machine satisfies the following minimum requirements:
 * **Operating System:** Linux (Ubuntu 20.04+), macOS (Apple Silicon / Intel), or Windows 10/11 with WSL2.
 * **Python Runtime:** Python 3.10, 3.11, or 3.12 (standard CPython).
 * **Hardware Acceleration (Optional):** NVIDIA GPU with CUDA 11.8+ or Apple Silicon with MPS. CPU inference is fully supported out of the box with zero code changes.
-* **Network Ports:** Port 8000 (FastAPI backend) and Port 3000 (optional standalone frontend static server).
+* **Network Ports:** Port 8000 (FastAPI backend) and Port 3000 (optional, to change the website).
 
 ---
 
@@ -81,14 +81,16 @@ From the repository root directory:
 python3 backend/run.py
 ```
 * **Backend API & Swagger UI:** `http://127.0.0.1:8000/docs`
-* **Web Teleoperation Dashboard:** Open `http://127.0.0.1:8000/` in any modern web browser. The backend automatically serves the static dashboard directly from `frontend/`.
+* **Website:** Open `http://127.0.0.1:8000/` in any modern web browser. The backend serves the built website from `frontend/`.
 
-### Option B: Standalone Frontend Dev Server (Optional)
-If you wish to serve the frontend on a separate port:
+### Option B: Change the Website (Optional)
+Needs Node.js 22 or newer, and the backend from option A on port 8000:
 ```bash
-python3 -m http.server 3000 --directory frontend/
+cd web
+npm install
+npm run dev
 ```
-Open `http://127.0.0.1:3000` in your browser.
+Open `http://localhost:3000` in your browser. See `web/README.md`.
 
 ---
 

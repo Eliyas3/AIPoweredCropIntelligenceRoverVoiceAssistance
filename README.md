@@ -9,7 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![YOLO](https://img.shields.io/badge/Ultralytics-YOLO_PlantDoc-111111?style=flat-square&logo=yolo&logoColor=white)](https://ultralytics.com/)
 [![PyTest](https://img.shields.io/badge/Tests-134_Passing-22c55e?style=flat-square&logo=pytest&logoColor=white)](tests/)
-[![Frontend](https://img.shields.io/badge/Frontend_Tests-19_Passing-22c55e?style=flat-square&logo=nodedotjs&logoColor=white)](frontend/test_frontend.js)
+[![Frontend](https://img.shields.io/badge/Frontend_Tests-373_Passing-22c55e?style=flat-square&logo=vitest&logoColor=white)](web/src/test/)
 [![Azure Deployed](https://img.shields.io/badge/Azure_Deployed-aipoweredcropintelligencerover.dpdns.org-0078D4?style=flat-square&logo=microsoftazure&logoColor=white)](https://aipoweredcropintelligencerover.dpdns.org)
 [![License](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
 
@@ -141,12 +141,12 @@ Instead of deploying fragile on-device models that drain mobile batteries or hal
 │  AgriRover ESP32 Rover • User Web Browser (SPA) • XiaoZhi Voice Assistant   │
 │                                                                             │
 │  ┌───────────────────────────────────────────────────────────────────────┐  │
-│  │ Pure Vanilla CSS / JS Web Client (frontend/)                          │  │
-│  │ ├─ Dual Layer Canvas Renderer (Specimen Canopy vs Granular Lesions)   │  │
-│  │ ├─ UI State Machine (Idle, Uploading, Analyzing, Completed, Error)    │  │
-│  │ ├─ Telemetry Ribbon (Authentic Device, Model Name, Real Latency)      │  │
-│  │ ├─ Active Request Lock & Non Stale Session Guard                      │  │
-│  │ └─ Dynamic Image Quality & Degradation Warning Alerts                 │  │
+│  │ Website (source in web/, built into frontend/)                        │  │
+│  │ ├─ Leaf: Photo or Rover Camera, Answer, What to Do First              │  │
+│  │ ├─ Field: Newest Reading, Its Age, Watering Advice                    │  │
+│  │ ├─ Crops: Three Best Matches, and Trying Other Numbers                │  │
+│  │ ├─ One Check at a Time, a New Photo Clears the Old Answer             │  │
+│  │ └─ No Illness Named Below 50% Confidence                              │  │
 │  └──────────────────────────────────┬────────────────────────────────────┘  │
 └─────────────────────────────────────┼───────────────────────────────────────┘
                                       │ HTTPS Multipart Upload / WSS Telemetry
@@ -185,10 +185,10 @@ Instead of deploying fragile on-device models that drain mobile batteries or hal
 | **Backend Service** | **FastAPI 0.115**, **Uvicorn** | High-performance asynchronous REST API and telemetry streaming |
 | **Deep Learning Engine** | **PyTorch 2.0+**, **TorchVision** | Model execution, automatic differentiation, and hardware acceleration |
 | **Object Detection** | **Ultralytics YOLO** | Real-time spatial foliage localization on leaf specimens |
-| **Frontend Dashboard** | **Vanilla HTML5**, **CSS3**, **JavaScript** | Lightweight aesthetic single-page dashboard with zero build-step overhead |
+| **Website** | **React**, **Vite**, **GSAP**, **WebGL** | Phone-first website. The built files are in the repository, so the server needs no Node.js |
 | **Visual Explainability** | **Dynamic Grad-CAM** | 9-stage gradient backpropagation and feature activation grids |
 | **Tabular Intelligence** | **Scikit-Learn** | Random Forest agro-climatic crop matching engine (22 crops, 99.32% accuracy) |
-| **Testing Infrastructure**| **PyTest 8.0+**, **Node.js Test Runner** | Automated unit, integration, parity, security, and state machine test suites |
+| **Testing Infrastructure**| **PyTest 8.0+**, **Vitest** | Automated unit, integration, parity, security, and state machine test suites |
 | **Microcontrollers** | **ESP32-WROOM-32**, **C++ Arduino** | AgriRover motor control, 4-DOF arm kinematics, and sensor telemetry |
 | **Containerization** | **Docker**, **Docker Compose** | Reproducible container builds for local staging and cloud production |
 
@@ -237,12 +237,13 @@ CvProject/
 │       ├── services/                              # Model registry, inference, & hardware gateway
 │       └── utils/                                 # Explainability, image quality, processing
 │
-├── frontend/                                      # Production Web Client (SPA)
-│   ├── index.html                                 # Clean responsive user interface
-│   ├── app.js                                     # Dual-layer canvas renderer & state machine
-│   ├── style.css                                  # Custom dark theme stylesheet
-│   ├── test_frontend.js                           # Node.js state machine test suite
-│   ├── assets/                                    # Platform visual assets
+├── web/                                           # Source of the website (React, Vite)
+│   ├── README.md                                  # How to run, change, and build it
+│   └── src/                                       # Pages, parts, words, styles, and tests
+│
+├── frontend/                                      # The built website, served by the backend
+│   ├── index.html                                 # Made by "npm run build" in web/
+│   ├── ui/                                        # Made by "npm run build" in web/
 │   └── samples/                                   # Authentic demonstration leaf photographs
 │
 ├── cv/                                            # Computer Vision Checkpoints & Tools
@@ -319,8 +320,10 @@ The repository features comprehensive automated test coverage protecting product
 # Run backend test suite (134 passing tests across all 20 modules)
 pytest tests/
 
-# Run frontend state machine suite (19 passing tests)
-node frontend/test_frontend.js
+# Run the website tests (373 passing tests, needs Node.js 22 or newer)
+cd web
+npm install
+npm test
 ```
 
 ### Test Coverage Highlights
@@ -345,7 +348,7 @@ node frontend/test_frontend.js
 | `test_production_hardening.py` | Decompression bomb DOS rejection, CORS headers, concurrency safety | Passed (8/8) |
 | `test_safety_and_splits.py` | Corrupted byte rejection, zero-byte rejection, path portability | Passed (5/5) |
 | `test_xiaozhi_mcp.py` | MCP tool schemas, secure token authorization, advisory payloads | Passed (19/19) |
-| `test_frontend.js` | UI state machine, canvas bounding, HTML escaping, CSS balance | Passed (19/19) |
+| `web/src/test/` | Leaf answers, readings, watering advice, crops, cameras, page addresses | Passed (373/373) |
 
 ---
 

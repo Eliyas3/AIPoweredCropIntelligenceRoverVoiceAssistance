@@ -54,7 +54,7 @@
 
 | Subsystem / Capability | Implementation State | Verification Evidence / Checkpoint |
 |:---|:---:|:---|
-| **Responsive Dual-Panel Dashboard** | **IMPLEMENTED** | Fixed left control panel with resizable width, scrollable right intelligence stream, and Chart.js telemetry graphs |
-| **Camera Capture Integration** | **IMPLEMENTED** | In-browser webcam capture, file drag-and-drop, and ESP32-CAM remote stream handling |
-| **Spatial Bounding Box Rendering** | **IMPLEMENTED** | Canvas overlay drawing scaled bounding boxes with class tags and confidence percentages |
-| **Offline Telemetry Caching** | **IMPLEMENTED** | Browser `localStorage` caches latest sensor telemetry packet for offline resilience |
+| **Phone-First Website** | **IMPLEMENTED** | Pages for the leaf, the field, the crops, and how it works (`web/`), tested from 320 to 1920 px wide |
+| **Camera Capture Integration** | **IMPLEMENTED** | Phone or laptop camera, a photo from the device, and the two rover cameras (Raspberry Pi and ESP32-CAM) |
+| **Damage and Spot Views** | **IMPLEMENTED** | The damaged part or the spots stay bright and the rest of the photo is dark. Positions and confidence stand in a table |
+| **Age of Each Reading** | **IMPLEMENTED** | A reading counts as live for 35 seconds. After that the page says how old it is and gives no advice |

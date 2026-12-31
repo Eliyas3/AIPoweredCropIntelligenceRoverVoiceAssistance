@@ -74,7 +74,7 @@ Field Rover / User Upload
 
 ## 5. Technology Stack Summary
 
-* **Frontend:** Vanilla HTML5, CSS3 Glassmorphism, ECMAScript 2022, Chart.js, WebSocket telemetry client.
+* **Frontend:** React, Vite, GSAP, WebGL. Source in `web/`, built into `frontend/`.
 * **Backend:** FastAPI, Python 3.10+, PyTorch 2.0+, Ultralytics YOLO, Scikit-Learn, Uvicorn ASGI server.
 * **Embedded IoT:** ESP32 Dev Modules (WiFi/WSS, ADC, I2C, UART), Arduino Nano (PCA9685 PWM servo driver), DHT11, Capacitive Soil Probe v1.2, YL-83 Rain Sensor, NEO-6M GPS, PCF8574 16x2 LCD.
 * **Deployment:** Docker, Docker Compose, Linux x86_64 / ARM64, Caddy reverse proxy with automated SSL.
