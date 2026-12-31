@@ -1,7 +1,7 @@
 // Every word that a person reads on the page. One file, so that Hindi and Punjabi can follow.
 // Sentences that the server sends are shown as they come and are not in here.
 
-const many = (n, one, more) => `${n} ${n === 1 ? one : more}`
+const many = (n, one, more) => `${n}\u00a0${n === 1 ? one : more}` // the number and its word stay on one line
 
 export const words = {
   name: 'Crop Intelligence Rover',
@@ -31,7 +31,7 @@ export const words = {
     old: 'This is an old reading. The field may be different now.',
     none: { title: 'The rover has not measured yet', say: 'Switch on the rover next to your plants. The first reading appears here by itself.' },
     offline: { title: 'We cannot reach the rover’s server', say: 'Check the Wi-Fi of your phone. This page tries again by itself.' },
-    asking: 'Asking the rover',
+    asking: { title: 'Asking the rover' },
     go: 'Check a leaf',
   },
 
@@ -42,6 +42,7 @@ export const words = {
     airRain: 'Air, with rain',
     damp: 'Damp in the air',
     missing: 'Not measured',
+    noWater: 'None measured', // the server sends 0 for no water and for no sensor, and this is true for both
   },
 
   // How old a reading is. Below 35 seconds it counts as now.
